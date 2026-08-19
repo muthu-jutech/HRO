@@ -10,8 +10,7 @@ export function PublicHeader() {
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
           <Link to="/jobs" className="hover:text-foreground transition-colors">Browse Jobs</Link>
-          <Link to="/register/employer" className="hover:text-foreground transition-colors">Post a Job</Link>
-          <Link to="/register/candidate" className="hover:text-foreground transition-colors">Upload Resume</Link>
+          <Link to="/login" className="hover:text-foreground transition-colors">Login</Link>
         </nav>
         <div className="flex items-center gap-3">
           <Link to="/login" className="text-sm font-medium text-foreground hover:text-primary">Login</Link>

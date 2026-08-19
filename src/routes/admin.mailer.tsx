@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/admin/mailer")({
   head: () => ({ meta: [{ title: "Bulk Mail System — Admin" }] }),
@@ -10,6 +11,24 @@ const VARS = ["{Candidate_Name}", "{Job_Title}", "{City}", "{Recruiter}"];
 
 function MailerPage() {
   const [target, setTarget] = useState("all-candidates");
+  const [counts, setCounts] = useState({ candidates: 0, recruiters: 0 });
+
+  useEffect(() => {
+    const loadCounts = async () => {
+      const [candidateRes, recruiterRes] = await Promise.all([
+        supabase.from("candidates").select("id", { count: "exact", head: true }),
+        supabase.from("recruiters").select("id", { count: "exact", head: true }),
+      ]);
+
+      setCounts({
+        candidates: candidateRes.count || 0,
+        recruiters: recruiterRes.count || 0,
+      });
+    };
+
+    loadCounts();
+  }, []);
+
   return (
     <div>
       <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-2">Bulk Mail System</p>
@@ -19,9 +38,9 @@ function MailerPage() {
         <aside className="bg-card ring-1 ring-border rounded-2xl p-6 space-y-3">
           <h3 className="font-semibold mb-2">Audience Segment</h3>
           {[
-            ["all-candidates", "All Registered Candidates", "12,482 recipients"],
+            ["all-candidates", "All Registered Candidates", `${counts.candidates} recipients`],
             ["filtered", "Filter-Defined Segment", "use Database UI filters"],
-            ["recruiters", "All Employers + Freelancers", "1,020 recipients"],
+            ["recruiters", "All Employers + Freelancers", `${counts.recruiters} recipients`],
           ].map(([k, l, sub]) => (
             <label key={k} className={"block p-4 rounded-lg ring-1 cursor-pointer transition-colors " + (target === k ? "ring-primary bg-primary/5" : "ring-border hover:bg-secondary/40")}>
               <div className="flex items-center gap-3">

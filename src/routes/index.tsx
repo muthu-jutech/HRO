@@ -79,21 +79,6 @@ function Index() {
         </div>
       </section>
 
-      {/* Stat strip */}
-      <section className="mx-auto max-w-7xl px-6 mt-20 grid grid-cols-2 md:grid-cols-4 gap-px bg-border ring-1 ring-border rounded-xl overflow-hidden">
-        {[
-          ["12,482", "Candidates"],
-          ["824", "Active Employers"],
-          ["196", "Freelance Recruiters"],
-          ["1.2M", "Profile Views"],
-        ].map(([v, l]) => (
-          <div key={l} className="bg-card p-6">
-            <p className="text-3xl font-semibold text-foreground tracking-tight">{v}</p>
-            <p className="text-[10px] mt-2 font-mono uppercase tracking-widest text-muted-foreground">{l}</p>
-          </div>
-        ))}
-      </section>
-
       <PublicFooter />
     </div>
   );

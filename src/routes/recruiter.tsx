@@ -1,4 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/recruiter")({
   head: () => ({ meta: [{ title: "Recruiter Console — TalentGrid" }] }),
@@ -19,6 +21,7 @@ function RecruiterShell() {
           <nav className="flex items-center gap-6 text-sm">
             <Link to="/recruiter" className={pathname === "/recruiter" ? "font-semibold" : "text-muted-foreground hover:text-foreground"}>Talent Search</Link>
             <Link to="/recruiter/post-job" className={pathname === "/recruiter/post-job" ? "font-semibold" : "text-muted-foreground hover:text-foreground"}>Post a Job</Link>
+            <Link to="/recruiter" className="text-muted-foreground hover:text-foreground">My Jobs</Link>
             <div className="size-8 rounded-full bg-secondary grid place-items-center text-xs font-semibold">AC</div>
           </nav>
         </div>
@@ -28,23 +31,48 @@ function RecruiterShell() {
   );
 }
 
-const CANDIDATES = [
-  { id: 49122, title: "Principal Security Engineer", exp: "12 yrs", phone: "+1 ***-***-4821", email: "k***@gmail.com", views: 84, skills: ["Rust", "Solidity", "AWS"] },
-  { id: 28394, title: "Senior Product Designer", exp: "8 yrs", phone: "+44 ***-***-1029", email: "m***@outlook.com", views: 142, skills: ["Figma", "React", "Prototypes"] },
-  { id: 11029, title: "DevOps Architect", exp: "15 yrs", phone: "+49 ***-***-7762", email: "p***@gmail.com", views: 53, skills: ["Kubernetes", "Go", "Terraform"] },
-  { id: 90213, title: "Growth Marketing Lead", exp: "6 yrs", phone: "+1 ***-***-9112", email: "s***@hey.com", views: 29, skills: ["SEO", "Lifecycle", "Analytics"] },
-  { id: 64488, title: "Data Engineer", exp: "5 yrs", phone: "+1 ***-***-3309", email: "r***@protonmail.com", views: 71, skills: ["dbt", "Snowflake", "Airflow"] },
-];
-
 function TalentSearch() {
+  const [candidates, setCandidates] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadCandidates = async () => {
+      setLoading(true);
+      const { data, error } = await supabase.from("candidates").select("*").order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Candidate fetch error:", error.message);
+        setCandidates([]);
+      } else {
+        setCandidates(data || []);
+      }
+
+      setLoading(false);
+    };
+
+    loadCandidates();
+  }, []);
+
+  const maskEmail = (email?: string) => {
+    if (!email) return "n/a";
+    const [name, domain] = email.split("@");
+    return `${name?.slice(0, 1) || ""}***@${domain || "gmail.com"}`;
+  };
+
   return (
     <section className="mx-auto max-w-7xl px-6 py-10">
       <div className="flex items-end justify-between flex-wrap gap-4">
         <div>
-          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-2">Talent Discovery</p>
-          <h1 className="text-3xl font-semibold tracking-tight">Search the verified talent pool</h1>
+          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-2">Recruiter Console</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Talent Discovery</h1>
         </div>
-        <div className="text-xs text-muted-foreground font-mono">12,482 candidates indexed</div>
+        <div className="text-xs text-muted-foreground font-mono">{candidates.length} candidates indexed</div>
+      </div>
+
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <ActionCard title="Post New Mandate" description="Create a new job listing for your next role." action="Post a Job" href="/recruiter/post-job" />
+        <ActionCard title="Search Talent" description="Filter verified candidates by skills, city, and experience." action="Search now" href="/recruiter" />
+        <ActionCard title="Review Pipeline" description="Track shortlisted candidates and move them through hiring stages." action="Open pipeline" href="/recruiter" />
       </div>
 
       <div className="mt-8 grid md:grid-cols-4 gap-3 p-3 bg-card ring-1 ring-border rounded-xl">
@@ -57,48 +85,72 @@ function TalentSearch() {
       </div>
 
       <div className="mt-6 bg-card ring-1 ring-border rounded-xl overflow-hidden">
-        <table className="w-full text-left text-sm">
-          <thead className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-secondary/50">
-            <tr>
-              <th className="px-6 py-3">Candidate</th>
-              <th className="px-6 py-3">Skills</th>
-              <th className="px-6 py-3">Phone</th>
-              <th className="px-6 py-3">Email</th>
-              <th className="px-6 py-3">Views</th>
-              <th className="px-6 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {CANDIDATES.map((c) => (
-              <tr key={c.id} className="hover:bg-secondary/30">
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <div className="size-9 rounded-full bg-secondary grid place-items-center text-[10px] font-mono text-muted-foreground">#{String(c.id).slice(-2)}</div>
-                    <div>
-                      <p className="font-medium">Candidate #{c.id}</p>
-                      <p className="text-xs text-muted-foreground">{c.title} · {c.exp}</p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  <div className="flex flex-wrap gap-1">
-                    {c.skills.map((s) => <span key={s} className="text-[10px] font-mono px-2 py-0.5 bg-secondary rounded">{s}</span>)}
-                  </div>
-                </td>
-                <td className="px-6 py-4 font-mono text-xs text-muted-foreground">{c.phone}</td>
-                <td className="px-6 py-4 font-mono text-xs text-muted-foreground">{c.email}</td>
-                <td className="px-6 py-4 font-mono">{c.views}</td>
-                <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
-                  <button className="px-3 py-1.5 bg-primary text-primary-foreground rounded text-[11px] font-semibold">Unlock</button>
-                  <button className="px-3 py-1.5 ring-1 ring-border rounded text-[11px] font-semibold">Download CV</button>
-                </td>
+        {loading ? (
+          <p className="p-6 text-center text-sm text-muted-foreground">Loading candidate records from database...</p>
+        ) : candidates.length === 0 ? (
+          <p className="p-6 text-center text-sm text-muted-foreground">No candidate profiles found in the database.</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-secondary/50">
+              <tr>
+                <th className="px-6 py-3">Candidate</th>
+                <th className="px-6 py-3">Skills</th>
+                <th className="px-6 py-3">Phone</th>
+                <th className="px-6 py-3">Email</th>
+                <th className="px-6 py-3">Views</th>
+                <th className="px-6 py-3 text-right">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {candidates.map((c, idx) => (
+                <tr key={c.id || idx} className="hover:bg-secondary/30">
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="size-9 rounded-full bg-secondary grid place-items-center text-[10px] font-mono text-muted-foreground">#{String(c.id ?? idx + 1).slice(-2)}</div>
+                      <div>
+                        <p className="font-medium">{c.full_name || `Candidate #${c.id ?? idx + 1}`}</p>
+                        <p className="text-xs text-muted-foreground">{c.title || "Candidate"} {c.experience ? `· ${c.experience} yrs` : ""}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="flex flex-wrap gap-1">
+                      {Array.isArray(c.skills) && c.skills.length > 0 ? (
+                        c.skills.slice(0, 3).map((skill: string, sIdx: number) => (
+                          <span key={`${skill}-${sIdx}`} className="text-[10px] font-mono px-2 py-0.5 bg-secondary rounded">{skill}</span>
+                          )
+                        )
+                      ) : (
+                        <span className="text-[10px] font-mono px-2 py-0.5 bg-secondary rounded">No skills</span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 font-mono text-xs text-muted-foreground">{c.phone || "No phone"}</td>
+                  <td className="px-6 py-4 font-mono text-xs text-muted-foreground">{maskEmail(c.email)}</td>
+                  <td className="px-6 py-4 font-mono">{c.views || 0}</td>
+                  <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+                    <button className="px-3 py-1.5 bg-primary text-primary-foreground rounded text-[11px] font-semibold">Unlock</button>
+                    <button className="px-3 py-1.5 ring-1 ring-border rounded text-[11px] font-semibold">Download CV</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
-
-      <p className="text-xs text-muted-foreground mt-4 font-mono">⚠ Unlock or Download increments the candidate's view counter.</p>
     </section>
+  );
+}
+
+function ActionCard({ title, description, action, href }: { title: string; description: string; action: string; href: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Action</p>
+      <h3 className="mt-3 text-lg font-semibold">{title}</h3>
+      <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+      <Link to={href as any} className="mt-4 inline-block rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
+        {action}
+      </Link>
+    </div>
   );
 }

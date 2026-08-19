@@ -21,53 +21,74 @@ function LoginPage() {
     e.preventDefault();
     setLoading(true);
 
-    // 1. Supabase Auth Call
+    if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_ANON_KEY) {
+      setLoading(false);
+      alert('Supabase is not configured. Check your .env.local file.');
+      return;
+    }
+
     const { data, error } = await loginUser(email, password);
 
     if (error) {
       setLoading(false);
-      alert("Login Failed: " + error.message);
+      alert('Login Failed: ' + error.message);
       return;
     }
 
-    const userId = data.user?.id;
-    const userRole = data.user?.user_metadata?.user_role || role;
+    const user = data.user;
+    const userId = user?.id;
+    const metadataRole = user?.user_metadata?.user_role;
+    const selectedRole = role;
+    const userRole = metadataRole || selectedRole;
 
-    // 2. Recruiter specific status check for Super Admin approval
-    if (userRole === "recruiter" && userId) {
+    if (!userId) {
+      setLoading(false);
+      alert('Login succeeded but no user was returned. Please try again.');
+      return;
+    }
+
+    if (userRole === 'recruiter') {
       const { data: recruiter, error: dbError } = await supabase
-        .from("recruiters")
-        .select("status")
-        .eq("id", userId)
-        .single();
+        .from('recruiters')
+        .select('status')
+        .eq('id', userId)
+        .maybeSingle();
 
       setLoading(false);
 
       if (dbError) {
-        console.error("Recruiter Status Fetch Error:", dbError);
-        // Fallback safety route if entry is pending/missing
-        navigate({ to: "/waiting-approval" });
+        console.error('Recruiter status fetch error:', dbError);
+        navigate({ to: '/waiting-approval' });
         return;
       }
 
-      if (recruiter?.status === "pending") {
-        navigate({ to: "/waiting-approval" });
-      } else if (recruiter?.status === "approved") {
-        navigate({ to: "/recruiter" });
-      } else if (recruiter?.status === "rejected") {
-        alert("Your recruiter account request has been rejected by Super Admin.");
-      } else {
-        navigate({ to: "/waiting-approval" });
+      if (!recruiter || recruiter.status === 'pending' || recruiter.status === undefined) {
+        navigate({ to: '/waiting-approval' });
+        return;
       }
-    } else {
-      setLoading(false);
-      // Candidates and Admin direct navigation
-      if (userRole === "admin") {
-        navigate({ to: "/admin" });
-      } else {
-        navigate({ to: "/candidate" });
+
+      if (recruiter.status === 'approved') {
+        navigate({ to: '/recruiter' });
+        return;
       }
+
+      if (recruiter.status === 'rejected') {
+        alert('Your recruiter account request has been rejected by Super Admin.');
+        return;
+      }
+
+      navigate({ to: '/waiting-approval' });
+      return;
     }
+
+    setLoading(false);
+
+    if (userRole === 'admin') {
+      navigate({ to: '/admin' });
+      return;
+    }
+
+    navigate({ to: '/candidate' });
   }
 
   return (
