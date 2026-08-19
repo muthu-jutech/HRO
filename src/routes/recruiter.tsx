@@ -21,6 +21,7 @@ function RecruiterShell() {
           <nav className="flex items-center gap-6 text-sm">
             <Link to="/recruiter" className={pathname === "/recruiter" ? "font-semibold" : "text-muted-foreground hover:text-foreground"}>Talent Search</Link>
             <Link to="/recruiter/post-job" className={pathname === "/recruiter/post-job" ? "font-semibold" : "text-muted-foreground hover:text-foreground"}>Post a Job</Link>
+            <Link to="/recruiter/profile" className="text-muted-foreground hover:text-foreground">Profile</Link>
             <Link to="/recruiter" className="text-muted-foreground hover:text-foreground">My Jobs</Link>
             <div className="size-8 rounded-full bg-secondary grid place-items-center text-xs font-semibold">AC</div>
           </nav>

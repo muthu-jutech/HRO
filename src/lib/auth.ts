@@ -9,7 +9,7 @@ export async function loginUser(email: string, pass: string) {
 }
 
 // Candidate Register
-export async function registerCandidate(email: string, pass: string, fullName: string) {
+export async function registerCandidate(email: string, pass: string, fullName: string, phone?: string) {
   return await supabase.auth.signUp({
     email,
     password: pass,
@@ -17,6 +17,7 @@ export async function registerCandidate(email: string, pass: string, fullName: s
       data: {
         full_name: fullName,
         user_role: "candidate",
+        phone: phone,
       },
     },
   });

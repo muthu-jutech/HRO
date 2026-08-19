@@ -52,7 +52,8 @@ function CandidateDashboard() {
             <span className="font-semibold">TalentGrid</span>
           </Link>
           <nav className="flex items-center gap-6 text-sm">
-            <Link to="/candidate" className="font-semibold">Profile</Link>
+            <Link to="/candidate" className="text-muted-foreground hover:text-foreground">Dashboard</Link>
+            <Link to="/candidate/profile" className="font-semibold">Profile</Link>
             <Link to="/jobs" className="text-muted-foreground hover:text-foreground">Jobs</Link>
             <Link to="/candidate" className="text-muted-foreground hover:text-foreground">Applications</Link>
             <div className="size-8 rounded-full bg-secondary grid place-items-center text-xs font-semibold">
@@ -90,8 +91,8 @@ function CandidateDashboard() {
                 <p className="mt-1 text-sm text-muted-foreground">City: {profile.city || "Not set"}</p>
                 <p className="mt-1 text-sm text-muted-foreground">Skills: {Array.isArray(profile.skills) ? profile.skills.join(", ") : profile.skills || "Not set"}</p>
                 <div className="mt-4 flex gap-2">
-                  <button className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-semibold">Update Profile</button>
-                  <button className="px-4 py-2 ring-1 ring-border rounded-md text-sm">Upload Resume</button>
+                  <Link to="/candidate/profile" className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-semibold">Update Profile</Link>
+                  <Link to="/candidate/profile" className="px-4 py-2 ring-1 ring-border rounded-md text-sm">Upload Resume</Link>
                 </div>
               </div>
 

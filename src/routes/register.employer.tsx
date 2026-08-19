@@ -50,6 +50,13 @@ function EmployerRegister() {
           id: authData.user.id, // Primary Key Foreign Link to auth.users
           company_name: companyName,
           status: "pending", // Waiting for Super Admin approval
+          verification_status: "pending",
+          // Initialize with empty arrays for the new fields
+          industries: [],
+          hiring_locations: [],
+          hiring_preferences: {},
+          professional_links: {},
+          profile_completion: 25, // Basic info gives 25% completion
         },
       ]);
 
