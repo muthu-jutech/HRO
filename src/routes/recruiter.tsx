@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { X, Search, MapPin, Briefcase, DollarSign, User, Settings, LogOut, Building2, Calendar, Star, Filter, ChevronRight, Plus, Eye, CheckCircle, Clock, Users } from "lucide-react";
+import { X, Search, MapPin, Briefcase, DollarSign, User, Settings, LogOut, Building2, Calendar, Star, Filter, ChevronRight, Plus, Eye, CheckCircle, Clock, Users, ArrowLeft, Mail, Phone, Linkedin, Globe, Award, Shield, TrendingUp, CalendarDays, GraduationCap, Building } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -386,38 +386,696 @@ function PipelinePopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
 // Recruiter Profile Popup
 function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="">
-      <div className="text-center space-y-6">
-        <Avatar className="h-20 w-20 mx-auto">
-          <AvatarFallback className="text-2xl bg-primary text-primary-foreground">AC</AvatarFallback>
-        </Avatar>
-        <div>
-          <h3 className="text-xl font-semibold">Alex Chen</h3>
-          <p className="text-sm text-muted-foreground">Senior Technical Recruiter</p>
-          <p className="text-xs text-muted-foreground mt-1">TechCorp Inc.</p>
+  const [currentView, setCurrentView] = useState<"menu" | "profile" | "company">("menu");
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({
+    fullName: "Alex Chen",
+    jobTitle: "Senior Technical Recruiter",
+    companyName: "TechCorp Inc.",
+    email: "alex.chen@techcorp.com",
+    phone: "+1 (555) 123-4567",
+    location: "San Francisco, CA",
+    linkedin: "linkedin.com/in/alexchen",
+    yearsExperience: "8 years",
+    recruiterType: "In-house",
+    industries: "Technology, Software, FinTech",
+    specializations: "Engineering, Product, Design",
+    employmentTypes: "Full-time, Contract"
+  });
+
+  const recruiterData = {
+    photo: "AC",
+    fullName: editData.fullName,
+    jobTitle: editData.jobTitle,
+    companyName: editData.companyName,
+    email: editData.email,
+    phone: editData.phone,
+    location: editData.location,
+    linkedin: editData.linkedin,
+    yearsExperience: editData.yearsExperience,
+    recruiterType: editData.recruiterType,
+    industries: editData.industries.split(", ").filter(i => i.trim()),
+    specializations: editData.specializations.split(", ").filter(s => s.trim()),
+    employmentTypes: editData.employmentTypes.split(", ").filter(e => e.trim()),
+    verificationStatus: "verified",
+    stats: {
+      activeJobs: 12,
+      totalApplications: 348,
+      shortlisted: 45,
+      hired: 23
+    }
+  };
+
+  const [isEditingCompany, setIsEditingCompany] = useState(false);
+  const [editCompanyData, setEditCompanyData] = useState({
+    logo: "TC",
+    name: "TechCorp Inc.",
+    industry: "Technology",
+    companyType: "Public Company",
+    size: "500-1000 employees",
+    foundedYear: "2010",
+    website: "www.techcorp.com",
+    email: "careers@techcorp.com",
+    phone: "+1 (555) 987-6543",
+    address: "123 Innovation Drive, San Francisco, CA 94105",
+    description: "TechCorp is a leading technology company specializing in innovative software solutions for enterprises. We are committed to building cutting-edge products that transform how businesses operate in the digital age.",
+    hiringStatus: "Actively Hiring",
+    departments: "Engineering, Product, Design, Marketing, Sales",
+    workMode: "Remote, Hybrid, On-site",
+    hiringLocations: "San Francisco, CA, New York, NY, Austin, TX, Remote",
+    experienceRange: "2-10 years",
+    employmentTypes: "Full-time, Contract, Internship"
+  });
+
+  const companyData = {
+    logo: editCompanyData.logo,
+    name: editCompanyData.name,
+    industry: editCompanyData.industry,
+    companyType: editCompanyData.companyType,
+    size: editCompanyData.size,
+    foundedYear: editCompanyData.foundedYear,
+    website: editCompanyData.website,
+    email: editCompanyData.email,
+    phone: editCompanyData.phone,
+    address: editCompanyData.address,
+    description: editCompanyData.description,
+    hiringStatus: editCompanyData.hiringStatus,
+    departments: editCompanyData.departments.split(", ").filter(d => d.trim()),
+    workMode: editCompanyData.workMode.split(", ").filter(w => w.trim()),
+    hiringLocations: editCompanyData.hiringLocations.split(", ").filter(l => l.trim()),
+    experienceRange: editCompanyData.experienceRange,
+    employmentTypes: editCompanyData.employmentTypes.split(", ").filter(e => e.trim())
+  };
+
+  if (currentView === "menu") {
+    return (
+      <Modal isOpen={isOpen} onClose={onClose} title="">
+        <div className="text-center space-y-6">
+          <Avatar className="h-20 w-20 mx-auto">
+            <AvatarFallback className="text-2xl bg-primary text-primary-foreground">{recruiterData.photo}</AvatarFallback>
+          </Avatar>
+          <div>
+            <h3 className="text-xl font-semibold">{recruiterData.fullName}</h3>
+            <p className="text-sm text-muted-foreground">{recruiterData.jobTitle}</p>
+            <p className="text-xs text-muted-foreground mt-1">{recruiterData.companyName}</p>
+          </div>
+          <div className="space-y-2">
+            <Button variant="outline" className="w-full justify-start" onClick={() => setCurrentView("profile")}>
+              <User className="h-4 w-4 mr-2" />
+              Profile
+            </Button>
+            <Button variant="outline" className="w-full justify-start" onClick={() => setCurrentView("company")}>
+              <Building2 className="h-4 w-4 mr-2" />
+              Company Profile
+            </Button>
+            <Button variant="outline" className="w-full justify-start">
+              <Settings className="h-4 w-4 mr-2" />
+              Settings
+            </Button>
+            <Button variant="destructive" className="w-full justify-start">
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
+          </div>
         </div>
-        <div className="space-y-2">
-          <Button variant="outline" className="w-full justify-start">
-            <User className="h-4 w-4 mr-2" />
-            Profile
-          </Button>
-          <Button variant="outline" className="w-full justify-start">
-            <Building2 className="h-4 w-4 mr-2" />
-            Company Profile
-          </Button>
-          <Button variant="outline" className="w-full justify-start">
-            <Settings className="h-4 w-4 mr-2" />
-            Settings
-          </Button>
-          <Button variant="destructive" className="w-full justify-start">
-            <LogOut className="h-4 w-4 mr-2" />
-            Logout
-          </Button>
+      </Modal>
+    );
+  }
+
+  if (currentView === "profile") {
+    return (
+      <Modal isOpen={isOpen} onClose={onClose} title="">
+        <div className="space-y-6">
+          <div className="flex items-center justify-between mb-2">
+            <Button variant="ghost" size="sm" onClick={() => setCurrentView("menu")}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Button>
+            {!isEditing && (
+              <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+                Edit Profile
+              </Button>
+            )}
+          </div>
+          
+          <div className="flex items-start gap-4">
+            <Avatar className="h-16 w-16">
+              <AvatarFallback className="text-xl bg-primary text-primary-foreground">{recruiterData.photo}</AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                {isEditing ? (
+                  <Input
+                    value={editData.fullName}
+                    onChange={(e) => setEditData({ ...editData, fullName: e.target.value })}
+                    className="text-xl font-semibold h-8"
+                  />
+                ) : (
+                  <h3 className="text-xl font-semibold">{recruiterData.fullName}</h3>
+                )}
+                {recruiterData.verificationStatus === "verified" && (
+                  <Badge className="bg-green-500/20 text-green-300 border-green-500/30">
+                    <Shield className="h-3 w-3 mr-1" />
+                    Verified
+                  </Badge>
+                )}
+              </div>
+              {isEditing ? (
+                <div className="space-y-2 mt-2">
+                  <Input
+                    value={editData.jobTitle}
+                    onChange={(e) => setEditData({ ...editData, jobTitle: e.target.value })}
+                    placeholder="Job Title"
+                    className="text-sm"
+                  />
+                  <Input
+                    value={editData.companyName}
+                    onChange={(e) => setEditData({ ...editData, companyName: e.target.value })}
+                    placeholder="Company Name"
+                    className="text-xs"
+                  />
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">{recruiterData.jobTitle}</p>
+                  <p className="text-xs text-muted-foreground">{recruiterData.companyName}</p>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Email</label>
+                {isEditing ? (
+                  <Input
+                    value={editData.email}
+                    onChange={(e) => setEditData({ ...editData, email: e.target.value })}
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    {recruiterData.email}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Phone</label>
+                {isEditing ? (
+                  <Input
+                    value={editData.phone}
+                    onChange={(e) => setEditData({ ...editData, phone: e.target.value })}
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    {recruiterData.phone}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Location</label>
+              {isEditing ? (
+                <Input
+                  value={editData.location}
+                  onChange={(e) => setEditData({ ...editData, location: e.target.value })}
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex items-center gap-2 text-sm">
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  {recruiterData.location}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">LinkedIn</label>
+              {isEditing ? (
+                <Input
+                  value={editData.linkedin}
+                  onChange={(e) => setEditData({ ...editData, linkedin: e.target.value })}
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex items-center gap-2 text-sm">
+                  <Linkedin className="h-4 w-4 text-muted-foreground" />
+                  {recruiterData.linkedin}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Experience</label>
+                {isEditing ? (
+                  <Input
+                    value={editData.yearsExperience}
+                    onChange={(e) => setEditData({ ...editData, yearsExperience: e.target.value })}
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                    {recruiterData.yearsExperience}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Recruiter Type</label>
+                {isEditing ? (
+                  <Select value={editData.recruiterType} onValueChange={(value) => setEditData({ ...editData, recruiterType: value })}>
+                    <SelectTrigger className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="In-house">In-house</SelectItem>
+                      <SelectItem value="Agency">Agency</SelectItem>
+                      <SelectItem value="Freelance">Freelance</SelectItem>
+                      <SelectItem value="Contract">Contract</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <User className="h-4 w-4 text-muted-foreground" />
+                    {recruiterData.recruiterType}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Industries Hiring For</label>
+              {isEditing ? (
+                <Input
+                  value={editData.industries}
+                  onChange={(e) => setEditData({ ...editData, industries: e.target.value })}
+                  placeholder="Technology, Software, FinTech"
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {recruiterData.industries.map((industry, idx) => (
+                    <Badge key={idx} variant="secondary">{industry}</Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Areas of Specialization</label>
+              {isEditing ? (
+                <Input
+                  value={editData.specializations}
+                  onChange={(e) => setEditData({ ...editData, specializations: e.target.value })}
+                  placeholder="Engineering, Product, Design"
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {recruiterData.specializations.map((spec, idx) => (
+                    <Badge key={idx} variant="secondary">{spec}</Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Employment Types</label>
+              {isEditing ? (
+                <Input
+                  value={editData.employmentTypes}
+                  onChange={(e) => setEditData({ ...editData, employmentTypes: e.target.value })}
+                  placeholder="Full-time, Contract"
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {recruiterData.employmentTypes.map((type, idx) => (
+                    <Badge key={idx} variant="secondary">{type}</Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {isEditing && (
+            <div className="flex gap-2 pt-4 border-t border-border">
+              <Button onClick={() => setIsEditing(false)} className="flex-1">
+                Save Changes
+              </Button>
+              <Button variant="outline" onClick={() => setIsEditing(false)} className="flex-1">
+                Cancel
+              </Button>
+            </div>
+          )}
+
+          <div className="border-t border-border pt-4">
+            <h4 className="text-sm font-semibold mb-3 flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" />
+              Activity Statistics
+            </h4>
+            <div className="grid grid-cols-4 gap-3">
+              <Card className="p-3 text-center bg-primary/5 border-primary/20">
+                <div className="text-xl font-bold text-primary">{recruiterData.stats.activeJobs}</div>
+                <div className="text-xs text-muted-foreground mt-1">Active Jobs</div>
+              </Card>
+              <Card className="p-3 text-center bg-primary/5 border-primary/20">
+                <div className="text-xl font-bold text-primary">{recruiterData.stats.totalApplications}</div>
+                <div className="text-xs text-muted-foreground mt-1">Applications</div>
+              </Card>
+              <Card className="p-3 text-center bg-primary/5 border-primary/20">
+                <div className="text-xl font-bold text-primary">{recruiterData.stats.shortlisted}</div>
+                <div className="text-xs text-muted-foreground mt-1">Shortlisted</div>
+              </Card>
+              <Card className="p-3 text-center bg-primary/5 border-primary/20">
+                <div className="text-xl font-bold text-primary">{recruiterData.stats.hired}</div>
+                <div className="text-xs text-muted-foreground mt-1">Hired</div>
+              </Card>
+            </div>
+          </div>
         </div>
-      </div>
-    </Modal>
-  );
+      </Modal>
+    );
+  }
+
+  if (currentView === "company") {
+    return (
+      <Modal isOpen={isOpen} onClose={onClose} title="">
+        <div className="space-y-6">
+          <div className="flex items-center justify-between mb-2">
+            <Button variant="ghost" size="sm" onClick={() => setCurrentView("menu")}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Button>
+            {!isEditingCompany && (
+              <Button variant="outline" size="sm" onClick={() => setIsEditingCompany(true)}>
+                Edit Company
+              </Button>
+            )}
+          </div>
+          
+          <div className="flex items-start gap-4">
+            <Avatar className="h-16 w-16">
+              <AvatarFallback className="text-xl bg-primary text-primary-foreground">{companyData.logo}</AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                {isEditingCompany ? (
+                  <Input
+                    value={editCompanyData.name}
+                    onChange={(e) => setEditCompanyData({ ...editCompanyData, name: e.target.value })}
+                    className="text-xl font-semibold h-8"
+                  />
+                ) : (
+                  <h3 className="text-xl font-semibold">{companyData.name}</h3>
+                )}
+                {isEditingCompany ? (
+                  <Select value={editCompanyData.hiringStatus} onValueChange={(value) => setEditCompanyData({ ...editCompanyData, hiringStatus: value })}>
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Actively Hiring">Actively Hiring</SelectItem>
+                      <SelectItem value="Paused">Paused</SelectItem>
+                      <SelectItem value="Not Hiring">Not Hiring</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Badge className="bg-green-500/20 text-green-300 border-green-500/30">
+                    {companyData.hiringStatus}
+                  </Badge>
+                )}
+              </div>
+              {isEditingCompany ? (
+                <Input
+                  value={editCompanyData.industry}
+                  onChange={(e) => setEditCompanyData({ ...editCompanyData, industry: e.target.value })}
+                  placeholder="Industry"
+                  className="text-sm mt-2"
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">{companyData.industry}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Company Type</label>
+                {isEditingCompany ? (
+                  <Select value={editCompanyData.companyType} onValueChange={(value) => setEditCompanyData({ ...editCompanyData, companyType: value })}>
+                    <SelectTrigger className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Public Company">Public Company</SelectItem>
+                      <SelectItem value="Private Company">Private Company</SelectItem>
+                      <SelectItem value="Startup">Startup</SelectItem>
+                      <SelectItem value="Non-profit">Non-profit</SelectItem>
+                      <SelectItem value="Government">Government</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Building className="h-4 w-4 text-muted-foreground" />
+                    {companyData.companyType}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Company Size</label>
+                {isEditingCompany ? (
+                  <Select value={editCompanyData.size} onValueChange={(value) => setEditCompanyData({ ...editCompanyData, size: value })}>
+                    <SelectTrigger className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1-10 employees">1-10 employees</SelectItem>
+                      <SelectItem value="11-50 employees">11-50 employees</SelectItem>
+                      <SelectItem value="51-200 employees">51-200 employees</SelectItem>
+                      <SelectItem value="201-500 employees">201-500 employees</SelectItem>
+                      <SelectItem value="500-1000 employees">500-1000 employees</SelectItem>
+                      <SelectItem value="1000+ employees">1000+ employees</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                    {companyData.size}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Founded</label>
+                {isEditingCompany ? (
+                  <Input
+                    value={editCompanyData.foundedYear}
+                    onChange={(e) => setEditCompanyData({ ...editCompanyData, foundedYear: e.target.value })}
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                    {companyData.foundedYear}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Website</label>
+                {isEditingCompany ? (
+                  <Input
+                    value={editCompanyData.website}
+                    onChange={(e) => setEditCompanyData({ ...editCompanyData, website: e.target.value })}
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Globe className="h-4 w-4 text-muted-foreground" />
+                    {companyData.website}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Company Email</label>
+                {isEditingCompany ? (
+                  <Input
+                    value={editCompanyData.email}
+                    onChange={(e) => setEditCompanyData({ ...editCompanyData, email: e.target.value })}
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    {companyData.email}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Contact Number</label>
+                {isEditingCompany ? (
+                  <Input
+                    value={editCompanyData.phone}
+                    onChange={(e) => setEditCompanyData({ ...editCompanyData, phone: e.target.value })}
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    {companyData.phone}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Office Address</label>
+              {isEditingCompany ? (
+                <Input
+                  value={editCompanyData.address}
+                  onChange={(e) => setEditCompanyData({ ...editCompanyData, address: e.target.value })}
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex items-center gap-2 text-sm">
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  {companyData.address}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Company Description</label>
+              {isEditingCompany ? (
+                <textarea
+                  className="w-full min-h-[100px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  value={editCompanyData.description}
+                  onChange={(e) => setEditCompanyData({ ...editCompanyData, description: e.target.value })}
+                  placeholder="Company description..."
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground leading-relaxed">{companyData.description}</p>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Departments Hiring</label>
+              {isEditingCompany ? (
+                <Input
+                  value={editCompanyData.departments}
+                  onChange={(e) => setEditCompanyData({ ...editCompanyData, departments: e.target.value })}
+                  placeholder="Engineering, Product, Design, Marketing, Sales"
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {companyData.departments.map((dept, idx) => (
+                    <Badge key={idx} variant="secondary">{dept}</Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Work Mode</label>
+              {isEditingCompany ? (
+                <Input
+                  value={editCompanyData.workMode}
+                  onChange={(e) => setEditCompanyData({ ...editCompanyData, workMode: e.target.value })}
+                  placeholder="Remote, Hybrid, On-site"
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {companyData.workMode.map((mode, idx) => (
+                    <Badge key={idx} variant="secondary">{mode}</Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Hiring Locations</label>
+              {isEditingCompany ? (
+                <Input
+                  value={editCompanyData.hiringLocations}
+                  onChange={(e) => setEditCompanyData({ ...editCompanyData, hiringLocations: e.target.value })}
+                  placeholder="San Francisco, CA, New York, NY, Austin, TX, Remote"
+                  className="text-sm"
+                />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {companyData.hiringLocations.map((location, idx) => (
+                    <Badge key={idx} variant="secondary">{location}</Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Experience Range</label>
+                {isEditingCompany ? (
+                  <Input
+                    value={editCompanyData.experienceRange}
+                    onChange={(e) => setEditCompanyData({ ...editCompanyData, experienceRange: e.target.value })}
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 text-sm">
+                    <GraduationCap className="h-4 w-4 text-muted-foreground" />
+                    {companyData.experienceRange}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Employment Types</label>
+                {isEditingCompany ? (
+                  <Input
+                    value={editCompanyData.employmentTypes}
+                    onChange={(e) => setEditCompanyData({ ...editCompanyData, employmentTypes: e.target.value })}
+                    placeholder="Full-time, Contract, Internship"
+                    className="text-sm"
+                  />
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {companyData.employmentTypes.map((type, idx) => (
+                      <Badge key={idx} variant="secondary" className="text-xs">{type}</Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {isEditingCompany && (
+            <div className="flex gap-2 pt-4 border-t border-border">
+              <Button onClick={() => setIsEditingCompany(false)} className="flex-1">
+                Save Changes
+              </Button>
+              <Button variant="outline" onClick={() => setIsEditingCompany(false)} className="flex-1">
+                Cancel
+              </Button>
+            </div>
+          )}
+        </div>
+      </Modal>
+    );
+  }
+
+  return null;
 }
 
 // Candidate Detail Popup
