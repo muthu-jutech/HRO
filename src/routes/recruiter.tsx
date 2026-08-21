@@ -1,6 +1,484 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { X, Search, MapPin, Briefcase, DollarSign, User, Settings, LogOut, Building2, Calendar, Star, Filter, ChevronRight, Plus, Eye, CheckCircle, Clock, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
+// Modal Component
+function Modal({ isOpen, onClose, children, title }: { isOpen: boolean; onClose: () => void; children: React.ReactNode; title?: string }) {
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      document.addEventListener('keydown', handleEscape);
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div 
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-card rounded-2xl border border-border shadow-2xl animate-in zoom-in-95 duration-200 md:max-w-3xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 p-2 rounded-full hover:bg-secondary transition-colors z-20"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        {title && (
+          <div className="sticky top-0 bg-card/95 backdrop-blur border-b border-border px-6 py-4 z-10">
+            <h2 className="text-xl font-semibold">{title}</h2>
+          </div>
+        )}
+        <div className="p-6">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Talent Search Popup
+function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boolean; onClose: () => void; onViewCandidate: (candidate: any) => void }) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [skills, setSkills] = useState("");
+  const [experience, setExperience] = useState("all");
+  const [location, setLocation] = useState("");
+
+  const dummyCandidates = [
+    { id: 1, name: "Sarah Johnson", role: "Senior Software Engineer", location: "San Francisco, CA", experience: "8 years", skills: ["React", "Node.js", "TypeScript"], match: 92 },
+    { id: 2, name: "Michael Chen", role: "Full Stack Developer", location: "Austin, TX", experience: "5 years", skills: ["Python", "Django", "React"], match: 88 },
+    { id: 3, name: "Emily Davis", role: "Product Manager", location: "New York, NY", experience: "6 years", skills: ["Agile", "Strategy", "UX"], match: 85 },
+    { id: 4, name: "James Wilson", role: "DevOps Engineer", location: "Seattle, WA", experience: "7 years", skills: ["AWS", "Docker", "Kubernetes"], match: 82 },
+  ];
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Talent Search">
+      <div className="space-y-6">
+        <div className="grid gap-4">
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Search Candidates</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by name, role, or company..."
+                className="pl-10"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Skills / Keywords</label>
+            <Input
+              placeholder="e.g. React, Python, Sales"
+              value={skills}
+              onChange={(e) => setSkills(e.target.value)}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Experience</label>
+              <Select value={experience} onValueChange={setExperience}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select experience" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Levels</SelectItem>
+                  <SelectItem value="0-2">0-2 years</SelectItem>
+                  <SelectItem value="3-5">3-5 years</SelectItem>
+                  <SelectItem value="5-10">5-10 years</SelectItem>
+                  <SelectItem value="10+">10+ years</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Location</label>
+              <Input
+                placeholder="City or Remote"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </div>
+          </div>
+          <Button className="w-full">
+            <Search className="h-4 w-4 mr-2" />
+            Search Candidates
+          </Button>
+        </div>
+
+        <div className="border-t border-border pt-6">
+          <h3 className="text-sm font-semibold mb-4">Results ({dummyCandidates.length})</h3>
+          <div className="space-y-3">
+            {dummyCandidates.map((candidate) => (
+              <Card key={candidate.id} className="p-4 hover:border-primary/50 transition-colors">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-semibold">{candidate.name}</h4>
+                      <Badge className="bg-primary/20 text-primary border-primary/30">{candidate.match}% match</Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{candidate.role}</p>
+                    <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        {candidate.location}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Briefcase className="h-3 w-3" />
+                        {candidate.experience}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {candidate.skills.map((skill, idx) => (
+                        <Badge key={idx} variant="secondary" className="text-xs">{skill}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Button size="sm" variant="outline" onClick={() => onViewCandidate(candidate)}>
+                      <Eye className="h-3 w-3 mr-1" />
+                      View Profile
+                    </Button>
+                    <Button size="sm">
+                      <Star className="h-3 w-3 mr-1" />
+                      Shortlist
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// Post Job Popup
+function PostJobPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [jobData, setJobData] = useState({
+    title: "",
+    location: "",
+    experience: "",
+    salary: "",
+    openings: "",
+    skills: "",
+    description: "",
+    workMode: "remote",
+    employmentType: "fulltime"
+  });
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Post a Job">
+      <div className="space-y-6">
+        <div className="grid gap-4">
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Job Title</label>
+            <Input
+              placeholder="e.g. Senior Software Engineer"
+              value={jobData.title}
+              onChange={(e) => setJobData({ ...jobData, title: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Location</label>
+              <Input
+                placeholder="e.g. San Francisco, CA"
+                value={jobData.location}
+                onChange={(e) => setJobData({ ...jobData, location: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Experience</label>
+              <Input
+                placeholder="e.g. 3-5 years"
+                value={jobData.experience}
+                onChange={(e) => setJobData({ ...jobData, experience: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Salary Range</label>
+              <Input
+                placeholder="e.g. $120,000 - $150,000"
+                value={jobData.salary}
+                onChange={(e) => setJobData({ ...jobData, salary: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Number of Openings</label>
+              <Input
+                type="number"
+                placeholder="e.g. 2"
+                value={jobData.openings}
+                onChange={(e) => setJobData({ ...jobData, openings: e.target.value })}
+              />
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Required Skills</label>
+            <Input
+              placeholder="e.g. React, Node.js, TypeScript"
+              value={jobData.skills}
+              onChange={(e) => setJobData({ ...jobData, skills: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Job Description</label>
+            <textarea
+              className="w-full min-h-[120px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              placeholder="Describe the role, responsibilities, and requirements..."
+              value={jobData.description}
+              onChange={(e) => setJobData({ ...jobData, description: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Work Mode</label>
+              <Select value={jobData.workMode} onValueChange={(value) => setJobData({ ...jobData, workMode: value })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="remote">Remote</SelectItem>
+                  <SelectItem value="hybrid">Hybrid</SelectItem>
+                  <SelectItem value="onsite">On-site</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Employment Type</label>
+              <Select value={jobData.employmentType} onValueChange={(value) => setJobData({ ...jobData, employmentType: value })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="fulltime">Full Time</SelectItem>
+                  <SelectItem value="contract">Contract</SelectItem>
+                  <SelectItem value="internship">Internship</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+        <Button className="w-full">
+          <Plus className="h-4 w-4 mr-2" />
+          Create Job Listing
+        </Button>
+      </div>
+    </Modal>
+  );
+}
+
+// My Jobs Popup
+function MyJobsPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const dummyJobs = [
+    { id: 1, title: "Senior Software Engineer", location: "San Francisco, CA", status: "Active", applications: 24 },
+    { id: 2, title: "Product Manager", location: "New York, NY", status: "Active", applications: 18 },
+    { id: 3, title: "DevOps Engineer", location: "Remote", status: "Draft", applications: 0 },
+    { id: 4, title: "Frontend Developer", location: "Austin, TX", status: "Closed", applications: 45 },
+  ];
+
+  const statusColors: Record<string, string> = {
+    "Active": "bg-green-500/20 text-green-300 border-green-500/30",
+    "Draft": "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+    "Closed": "bg-red-500/20 text-red-300 border-red-500/30",
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="My Jobs">
+      <div className="space-y-4">
+        {dummyJobs.map((job) => (
+          <Card key={job.id} className="p-4 hover:border-primary/50 transition-colors">
+            <div className="flex items-center justify-between">
+              <div className="flex-1">
+                <h4 className="font-semibold">{job.title}</h4>
+                <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <MapPin className="h-3 w-3" />
+                    {job.location}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Users className="h-3 w-3" />
+                    {job.applications} applications
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge className={statusColors[job.status]}>{job.status}</Badge>
+                <Button size="sm" variant="outline">
+                  View Applications
+                </Button>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+// Pipeline Popup
+function PipelinePopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const pipelineStages = [
+    { name: "Applied", count: 45, color: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
+    { name: "Screening", count: 23, color: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" },
+    { name: "Shortlisted", count: 12, color: "bg-purple-500/20 text-purple-300 border-purple-500/30" },
+    { name: "Interview", count: 8, color: "bg-orange-500/20 text-orange-300 border-orange-500/30" },
+    { name: "Selected", count: 3, color: "bg-green-500/20 text-green-300 border-green-500/30" },
+  ];
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Hiring Pipeline">
+      <div className="space-y-4">
+        <div className="grid grid-cols-5 gap-3">
+          {pipelineStages.map((stage) => (
+            <Card key={stage.name} className={`p-4 text-center ${stage.color}`}>
+              <div className="text-2xl font-bold">{stage.count}</div>
+              <div className="text-xs mt-1">{stage.name}</div>
+            </Card>
+          ))}
+        </div>
+        <div className="border-t border-border pt-4">
+          <h3 className="text-sm font-semibold mb-3">Recent Activity</h3>
+          <div className="space-y-2">
+            <div className="flex items-center gap-3 text-sm">
+              <CheckCircle className="h-4 w-4 text-green-400" />
+              <span>Sarah Johnson moved to Interview stage</span>
+              <span className="text-xs text-muted-foreground ml-auto">2 hours ago</span>
+            </div>
+            <div className="flex items-center gap-3 text-sm">
+              <Clock className="h-4 w-4 text-yellow-400" />
+              <span>Michael Chen added to Screening</span>
+              <span className="text-xs text-muted-foreground ml-auto">5 hours ago</span>
+            </div>
+            <div className="flex items-center gap-3 text-sm">
+              <Star className="h-4 w-4 text-primary" />
+              <span>Emily Davis shortlisted for Senior Developer</span>
+              <span className="text-xs text-muted-foreground ml-auto">1 day ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// Recruiter Profile Popup
+function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="">
+      <div className="text-center space-y-6">
+        <Avatar className="h-20 w-20 mx-auto">
+          <AvatarFallback className="text-2xl bg-primary text-primary-foreground">AC</AvatarFallback>
+        </Avatar>
+        <div>
+          <h3 className="text-xl font-semibold">Alex Chen</h3>
+          <p className="text-sm text-muted-foreground">Senior Technical Recruiter</p>
+          <p className="text-xs text-muted-foreground mt-1">TechCorp Inc.</p>
+        </div>
+        <div className="space-y-2">
+          <Button variant="outline" className="w-full justify-start">
+            <User className="h-4 w-4 mr-2" />
+            Profile
+          </Button>
+          <Button variant="outline" className="w-full justify-start">
+            <Building2 className="h-4 w-4 mr-2" />
+            Company Profile
+          </Button>
+          <Button variant="outline" className="w-full justify-start">
+            <Settings className="h-4 w-4 mr-2" />
+            Settings
+          </Button>
+          <Button variant="destructive" className="w-full justify-start">
+            <LogOut className="h-4 w-4 mr-2" />
+            Logout
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// Candidate Detail Popup
+function CandidateDetailPopup({ isOpen, onClose, candidate }: { isOpen: boolean; onClose: () => void; candidate: any }) {
+  if (!candidate) return null;
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="">
+      <div className="space-y-6">
+        <div className="flex items-start gap-4">
+          <Avatar className="h-16 w-16">
+            <AvatarFallback className="text-xl bg-primary text-primary-foreground">
+              {candidate.name.split(' ').map(n => n[0]).join('')}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <h3 className="text-xl font-semibold">{candidate.name}</h3>
+              <Badge className="bg-primary/20 text-primary border-primary/30">{candidate.match}% match</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground">{candidate.role}</p>
+            <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <MapPin className="h-3 w-3" />
+                {candidate.location}
+              </span>
+              <span className="flex items-center gap-1">
+                <Briefcase className="h-3 w-3" />
+                {candidate.experience}
+              </span>
+              <span className="flex items-center gap-1">
+                <Clock className="h-3 w-3" />
+                Available immediately
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-sm font-semibold mb-2">Skills</h4>
+          <div className="flex flex-wrap gap-2">
+            {candidate.skills.map((skill: string, idx: number) => (
+              <Badge key={idx} variant="secondary">{skill}</Badge>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <Button className="w-full">
+            <Users className="h-4 w-4 mr-2" />
+            Contact Candidate
+          </Button>
+          <Button variant="outline" className="w-full">
+            <Star className="h-4 w-4 mr-2" />
+            Shortlist
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
 
 export const Route = createFileRoute("/recruiter")({
   head: () => ({ meta: [{ title: "Recruiter Console — TalentGrid" }] }),
@@ -10,6 +488,52 @@ export const Route = createFileRoute("/recruiter")({
 function RecruiterShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isLeaf = pathname !== "/recruiter";
+  
+  // Popup states
+  const [talentSearchOpen, setTalentSearchOpen] = useState(false);
+  const [postJobOpen, setPostJobOpen] = useState(false);
+  const [myJobsOpen, setMyJobsOpen] = useState(false);
+  const [pipelineOpen, setPipelineOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [selectedCandidate, setSelectedCandidate] = useState<any>(null);
+  const [candidateDetailOpen, setCandidateDetailOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleTalentSearchClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setTalentSearchOpen(true);
+    setMobileMenuOpen(false);
+  };
+
+  const handlePostJobClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setPostJobOpen(true);
+    setMobileMenuOpen(false);
+  };
+
+  const handleMyJobsClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMyJobsOpen(true);
+    setMobileMenuOpen(false);
+  };
+
+  const handlePipelineClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setPipelineOpen(true);
+    setMobileMenuOpen(false);
+  };
+
+  const handleProfileClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setProfileOpen(true);
+    setMobileMenuOpen(false);
+  };
+
+  const handleViewCandidate = (candidate: any) => {
+    setSelectedCandidate(candidate);
+    setCandidateDetailOpen(true);
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
@@ -18,16 +542,108 @@ function RecruiterShell() {
             <div className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground font-bold text-sm">T</div>
             <span className="font-semibold">TalentGrid <span className="text-muted-foreground font-normal">· Recruiter</span></span>
           </Link>
-          <nav className="flex items-center gap-6 text-sm">
-            <Link to="/recruiter" className={pathname === "/recruiter" ? "font-semibold" : "text-muted-foreground hover:text-foreground"}>Talent Search</Link>
-            <Link to="/recruiter/post-job" className={pathname === "/recruiter/post-job" ? "font-semibold" : "text-muted-foreground hover:text-foreground"}>Post a Job</Link>
-            <Link to="/recruiter/profile" className="text-muted-foreground hover:text-foreground">Profile</Link>
-            <Link to="/recruiter" className="text-muted-foreground hover:text-foreground">My Jobs</Link>
-            <div className="size-8 rounded-full bg-secondary grid place-items-center text-xs font-semibold">AC</div>
+          
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-6 text-sm">
+            <button 
+              onClick={handleTalentSearchClick}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Talent Search
+            </button>
+            <button 
+              onClick={handlePostJobClick}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Post a Job
+            </button>
+            <button 
+              onClick={handleMyJobsClick}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              My Jobs
+            </button>
+            <button 
+              onClick={handlePipelineClick}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Pipeline
+            </button>
+            <button 
+              onClick={handleProfileClick}
+              className="size-8 rounded-full bg-secondary grid place-items-center text-xs font-semibold hover:bg-secondary/80 transition-colors"
+            >
+              AC
+            </button>
           </nav>
+
+          {/* Mobile Menu Button */}
+          <button 
+            className="md:hidden p-2 rounded-md hover:bg-secondary transition-colors"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            <div className="w-6 h-5 flex flex-col justify-between">
+              <span className={`w-full h-0.5 bg-foreground transition-all ${mobileMenuOpen ? 'rotate-45 translate-y-2' : ''}`}></span>
+              <span className={`w-full h-0.5 bg-foreground transition-all ${mobileMenuOpen ? 'opacity-0' : ''}`}></span>
+              <span className={`w-full h-0.5 bg-foreground transition-all ${mobileMenuOpen ? '-rotate-45 -translate-y-2' : ''}`}></span>
+            </div>
+          </button>
         </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-border bg-card p-4 space-y-2">
+            <button 
+              onClick={handleTalentSearchClick}
+              className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
+            >
+              Talent Search
+            </button>
+            <button 
+              onClick={handlePostJobClick}
+              className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
+            >
+              Post a Job
+            </button>
+            <button 
+              onClick={handleMyJobsClick}
+              className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
+            >
+              My Jobs
+            </button>
+            <button 
+              onClick={handlePipelineClick}
+              className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
+            >
+              Pipeline
+            </button>
+            <button 
+              onClick={handleProfileClick}
+              className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
+            >
+              Profile
+            </button>
+          </div>
+        )}
       </header>
+      
       {isLeaf ? <Outlet /> : <TalentSearch />}
+      
+      {/* Popups */}
+      <TalentSearchPopup 
+        isOpen={talentSearchOpen} 
+        onClose={() => setTalentSearchOpen(false)} 
+        onViewCandidate={handleViewCandidate}
+      />
+      <PostJobPopup isOpen={postJobOpen} onClose={() => setPostJobOpen(false)} />
+      <MyJobsPopup isOpen={myJobsOpen} onClose={() => setMyJobsOpen(false)} />
+      <PipelinePopup isOpen={pipelineOpen} onClose={() => setPipelineOpen(false)} />
+      <RecruiterProfilePopup isOpen={profileOpen} onClose={() => setProfileOpen(false)} />
+      <CandidateDetailPopup 
+        isOpen={candidateDetailOpen} 
+        onClose={() => setCandidateDetailOpen(false)} 
+        candidate={selectedCandidate}
+      />
     </div>
   );
 }

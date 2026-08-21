@@ -3,14 +3,30 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-console.log('=== Supabase Configuration ===');
-console.log('Supabase URL:', supabaseUrl || 'MISSING');
-console.log('Supabase Anon Key:', supabaseAnonKey ? `${supabaseAnonKey.substring(0, 10)}...` : 'MISSING');
-console.log('All env vars:', import.meta.env);
+// For UI-only demo mode, create a mock client if env vars are missing
+let supabase: any;
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('❌ Missing Supabase environment variables. Check .env.local and ensure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set.');
-  throw new Error('Missing Supabase environment variables');
+  console.warn('Running in UI-only demo mode without Supabase connection');
+  
+  // Create a mock supabase client for UI demo purposes
+  supabase = {
+    auth: {
+      getUser: () => Promise.resolve({ data: { user: null }, error: null }),
+      signIn: () => Promise.resolve({ data: null, error: new Error('Demo mode') }),
+      signOut: () => Promise.resolve({ error: null }),
+    },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: () => Promise.resolve({ data: null, error: null }),
+          single: () => Promise.resolve({ data: null, error: null }),
+        }),
+      }),
+    }),
+  };
+} else {
+  supabase = createClient(supabaseUrl, supabaseAnonKey);
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export { supabase };
