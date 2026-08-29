@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicHeader, PublicFooter } from "@/components/site/PublicHeader";
 import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/jobs")({
   head: () => ({
@@ -125,21 +126,23 @@ function JobsPage() {
                     <div className="mt-3 flex flex-wrap gap-2">
                       {typeof j.skills === "string"
                         ? j.skills.split(/[,|]/).map((t: string) => (
-                            <span
+                            <Badge
                               key={t}
-                              className="text-[10px] font-mono px-2 py-1 bg-secondary rounded"
+                              variant="secondary"
+                              className="text-[10px] font-mono px-2 py-1"
                             >
                               {t.trim()}
-                            </span>
+                            </Badge>
                           ))
                         : Array.isArray(j.skills)
                         ? j.skills.map((t: string) => (
-                            <span
+                            <Badge
                               key={t}
-                              className="text-[10px] font-mono px-2 py-1 bg-secondary rounded"
+                              variant="secondary"
+                              className="text-[10px] font-mono px-2 py-1"
                             >
                               {t}
-                            </span>
+                            </Badge>
                           ))
                         : null}
                     </div>

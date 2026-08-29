@@ -514,11 +514,11 @@ function CandidateProfile() {
                           <SelectValue placeholder="Select experience" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="0-1">0-1 years</SelectItem>
-                          <SelectItem value="1-3">1-3 years</SelectItem>
-                          <SelectItem value="3-5">3-5 years</SelectItem>
-                          <SelectItem value="5-10">5-10 years</SelectItem>
-                          <SelectItem value="10+">10+ years</SelectItem>
+                          <SelectItem value="1">1 year</SelectItem>
+                          <SelectItem value="2">2 years</SelectItem>
+                          <SelectItem value="3">3 years</SelectItem>
+                          <SelectItem value="4">4 years</SelectItem>
+                          <SelectItem value="5">5 years</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -603,6 +603,36 @@ function CandidateProfile() {
                 ) : (
                   <p className="text-muted-foreground">{profile?.about_me || "No professional summary added yet."}</p>
                 )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Skills</CardTitle>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setActiveTab("skills");
+                    }}
+                  >
+                    Manage Skills
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-2">
+                  {skills.length > 0 ? (
+                    skills.map((skill, index) => (
+                      <Badge key={index} variant="secondary">
+                        {skill}
+                      </Badge>
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground">No skills added yet.</p>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -807,10 +837,54 @@ function CandidateProfile() {
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
                       <Label>Preferred Job Location</Label>
-                      <Input
+                      <Select
                         value={basicInfo.preferred_job_location}
-                        onChange={(e) => setBasicInfo({ ...basicInfo, preferred_job_location: e.target.value })}
-                      />
+                        onValueChange={(value) => setBasicInfo({ ...basicInfo, preferred_job_location: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a district" />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-96">
+                          <SelectItem value="Ariyalur">Ariyalur</SelectItem>
+                          <SelectItem value="Chengalpattu">Chengalpattu</SelectItem>
+                          <SelectItem value="Chennai">Chennai</SelectItem>
+                          <SelectItem value="Coimbatore">Coimbatore</SelectItem>
+                          <SelectItem value="Cuddalore">Cuddalore</SelectItem>
+                          <SelectItem value="Dharmapuri">Dharmapuri</SelectItem>
+                          <SelectItem value="Dindigul">Dindigul</SelectItem>
+                          <SelectItem value="Erode">Erode</SelectItem>
+                          <SelectItem value="Kallakurichi">Kallakurichi</SelectItem>
+                          <SelectItem value="Kanchipuram">Kanchipuram</SelectItem>
+                          <SelectItem value="Kanniyakumari">Kanniyakumari</SelectItem>
+                          <SelectItem value="Karur">Karur</SelectItem>
+                          <SelectItem value="Krishnagiri">Krishnagiri</SelectItem>
+                          <SelectItem value="Madurai">Madurai</SelectItem>
+                          <SelectItem value="Mayiladuthurai">Mayiladuthurai</SelectItem>
+                          <SelectItem value="Nagapattinam">Nagapattinam</SelectItem>
+                          <SelectItem value="Namakkal">Namakkal</SelectItem>
+                          <SelectItem value="Nilgiris">Nilgiris</SelectItem>
+                          <SelectItem value="Perambalur">Perambalur</SelectItem>
+                          <SelectItem value="Pudukkottai">Pudukkottai</SelectItem>
+                          <SelectItem value="Ramanathapuram">Ramanathapuram</SelectItem>
+                          <SelectItem value="Ranipet">Ranipet</SelectItem>
+                          <SelectItem value="Salem">Salem</SelectItem>
+                          <SelectItem value="Sivaganga">Sivaganga</SelectItem>
+                          <SelectItem value="Tenkasi">Tenkasi</SelectItem>
+                          <SelectItem value="Thanjavur">Thanjavur</SelectItem>
+                          <SelectItem value="Theni">Theni</SelectItem>
+                          <SelectItem value="Thoothukudi">Thoothukudi</SelectItem>
+                          <SelectItem value="Tiruchirappalli">Tiruchirappalli</SelectItem>
+                          <SelectItem value="Tirunelveli">Tirunelveli</SelectItem>
+                          <SelectItem value="Tirupathur">Tirupathur</SelectItem>
+                          <SelectItem value="Tiruppur">Tiruppur</SelectItem>
+                          <SelectItem value="Tiruvallur">Tiruvallur</SelectItem>
+                          <SelectItem value="Tiruvannamalai">Tiruvannamalai</SelectItem>
+                          <SelectItem value="Tiruvarur">Tiruvarur</SelectItem>
+                          <SelectItem value="Vellore">Vellore</SelectItem>
+                          <SelectItem value="Viluppuram">Viluppuram</SelectItem>
+                          <SelectItem value="Virudhunagar">Virudhunagar</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div>
                       <Label>Job Type</Label>

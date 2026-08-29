@@ -29,8 +29,8 @@ let dummyCandidate = {
   id: "1",
   full_name: "sarah johnson",
   email: "sarah.johnson@email.com",
-  phone: "+1 (555) 123-4567",
-  location: "San Francisco, CA",
+  phone: "+91 98765 43210",
+  location: "Chennai, Tamil Nadu",
   professional_headline: "Senior Software Engineer",
   about: "Passionate software engineer with 8+ years of experience in building scalable web applications. Expert in React, Node.js, and cloud technologies. Strong problem-solving skills and a track record of delivering high-quality products.",
   current_job: "Senior Software Engineer",
@@ -39,7 +39,7 @@ let dummyCandidate = {
   skills: ["React", "Node.js", "TypeScript", "Python", "AWS", "Docker", "PostgreSQL", "GraphQL"],
   education: "B.S. Computer Science, Stanford University",
   preferred_job_role: "Senior Software Engineer",
-  preferred_location: "San Francisco, CA (Remote)",
+  preferred_location: "Chennai, Tamil Nadu (Remote)",
   expected_salary: "₹12,50,000 - ₹15,00,000",
   notice_period: "2 weeks",
   availability: "Immediately",
@@ -58,7 +58,7 @@ const dummyJobs = [
     id: 1,
     title: "Senior Software Engineer",
     company: "Tech Giants Inc.",
-    location: "San Francisco, CA",
+    location: "Chennai, Tamil Nadu",
     salary: "₹13,30,000 - ₹16,60,000",
     type: "Full-time",
     mode: "Remote",
@@ -70,7 +70,7 @@ const dummyJobs = [
     id: 2,
     title: "Full Stack Developer",
     company: "Startup Hub",
-    location: "Austin, TX",
+    location: "Chennai, Tamil Nadu",
     salary: "₹11,60,000 - ₹14,10,000",
     type: "Full-time",
     mode: "Hybrid",
@@ -82,7 +82,7 @@ const dummyJobs = [
     id: 3,
     title: "Lead Developer",
     company: "Enterprise Solutions",
-    location: "New York, NY",
+    location: "Chennai, Tamil Nadu",
     salary: "₹14,90,000 - ₹18,30,000",
     type: "Full-time",
     mode: "On-site",
@@ -94,7 +94,7 @@ const dummyJobs = [
     id: 4,
     title: "Software Architect",
     company: "Cloud Systems",
-    location: "Seattle, WA",
+    location: "Chennai, Tamil Nadu",
     salary: "₹15,80,000 - ₹19,90,000",
     type: "Full-time",
     mode: "Remote",
@@ -354,6 +354,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
 
   const handleSave = () => {
     // In a real app, this would save to the database
+    console.log("Saving data:", editedData);
     // Update the dummyCandidate with edited data
     if (editedData) {
       Object.keys(editedData).forEach(key => {

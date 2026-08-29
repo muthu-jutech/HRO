@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, X, Plus } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/recruiter/post-job")({
   head: () => ({ meta: [{ title: "Create a Job — TalentGrid" }] }),
@@ -17,8 +18,33 @@ function PostJob() {
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [skills, setSkills] = useState("");
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [customSkill, setCustomSkill] = useState("");
+  const [showCustomSkillInput, setShowCustomSkillInput] = useState(false);
   const [experienceRequired, setExperienceRequired] = useState("");
   const [salary, setSalary] = useState("");
+
+  const defaultSkills = ["React", "Node.js", "TypeScript", "JavaScript", "HTML", "CSS", "REST APIs", "Git", "GitHub", "Tailwind CSS"];
+
+  const handleSkillToggle = (skill: string) => {
+    if (selectedSkills.includes(skill)) {
+      setSelectedSkills(selectedSkills.filter(s => s !== skill));
+    } else {
+      setSelectedSkills([...selectedSkills, skill]);
+    }
+  };
+
+  const handleRemoveSkill = (skill: string) => {
+    setSelectedSkills(selectedSkills.filter(s => s !== skill));
+  };
+
+  const handleAddCustomSkill = () => {
+    if (customSkill.trim() && !selectedSkills.includes(customSkill.trim())) {
+      setSelectedSkills([...selectedSkills, customSkill.trim()]);
+      setCustomSkill("");
+      setShowCustomSkillInput(false);
+    }
+  };
 
   const applyFormatting = (tag: string) => {
     if (tag === "list") setDescription((prev) => prev + "\n• ");
@@ -35,7 +61,7 @@ function PostJob() {
     // const {
     //   data: { user },
     // } = await supabase.auth.getUser();
-    const user = null; // Placeholder
+    const user = null as { id: string } | null; // Placeholder
 
     // Safe payload structure without mandatory recruiter_id dependency
     const payload: Record<string, any> = {
@@ -43,14 +69,14 @@ function PostJob() {
       type: jobType,
       location,
       description,
-      skills,
+      skills: selectedSkills.join(", ") || skills || "",
       experience_required: experienceRequired,
       salary: salary || "Negotiable",
       status: isDraft ? "draft" : "active",
     };
 
     // Include recruiter_id only if a valid authenticated user exists
-    if (user?.id) {
+    if (user && user.id) {
       payload.recruiter_id = user.id;
     }
 
@@ -67,6 +93,9 @@ function PostJob() {
       alert(
         isDraft ? "Draft Saved Successfully!" : "Job Published Successfully!"
       );
+      setSelectedSkills([]);
+      setCustomSkill("");
+      setShowCustomSkillInput(false);
       navigate({ to: "/recruiter" });
     }
   };
@@ -115,13 +144,57 @@ function PostJob() {
           </select>
         </div>
 
-        <Field
-          label="Location / Office City"
-          placeholder="Berlin, DE"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          required
-        />
+        <div>
+          <label className="text-xs font-mono uppercase text-muted-foreground tracking-widest">
+            Location (City)
+          </label>
+          <select
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className="mt-1 w-full px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none focus:ring-primary"
+            required
+          >
+            <option value="">Select a district</option>
+            <option value="Ariyalur">Ariyalur</option>
+            <option value="Chengalpattu">Chengalpattu</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Coimbatore">Coimbatore</option>
+            <option value="Cuddalore">Cuddalore</option>
+            <option value="Dharmapuri">Dharmapuri</option>
+            <option value="Dindigul">Dindigul</option>
+            <option value="Erode">Erode</option>
+            <option value="Kallakurichi">Kallakurichi</option>
+            <option value="Kanchipuram">Kanchipuram</option>
+            <option value="Kanniyakumari">Kanniyakumari</option>
+            <option value="Karur">Karur</option>
+            <option value="Krishnagiri">Krishnagiri</option>
+            <option value="Madurai">Madurai</option>
+            <option value="Mayiladuthurai">Mayiladuthurai</option>
+            <option value="Nagapattinam">Nagapattinam</option>
+            <option value="Namakkal">Namakkal</option>
+            <option value="Nilgiris">Nilgiris</option>
+            <option value="Perambalur">Perambalur</option>
+            <option value="Pudukkottai">Pudukkottai</option>
+            <option value="Ramanathapuram">Ramanathapuram</option>
+            <option value="Ranipet">Ranipet</option>
+            <option value="Salem">Salem</option>
+            <option value="Sivaganga">Sivaganga</option>
+            <option value="Tenkasi">Tenkasi</option>
+            <option value="Thanjavur">Thanjavur</option>
+            <option value="Theni">Theni</option>
+            <option value="Thoothukudi">Thoothukudi</option>
+            <option value="Tiruchirappalli">Tiruchirappalli</option>
+            <option value="Tirunelveli">Tirunelveli</option>
+            <option value="Tirupathur">Tirupathur</option>
+            <option value="Tiruppur">Tiruppur</option>
+            <option value="Tiruvallur">Tiruvallur</option>
+            <option value="Tiruvannamalai">Tiruvannamalai</option>
+            <option value="Tiruvarur">Tiruvarur</option>
+            <option value="Vellore">Vellore</option>
+            <option value="Viluppuram">Viluppuram</option>
+            <option value="Virudhunagar">Virudhunagar</option>
+          </select>
+        </div>
 
         <div>
           <label className="text-xs font-mono uppercase text-muted-foreground tracking-widest">
@@ -176,21 +249,109 @@ function PostJob() {
           </div>
         </div>
 
-        <Field
-          label="Skills Required"
-          placeholder="e.g. React, Node.js, TypeScript"
-          value={skills}
-          onChange={(e) => setSkills(e.target.value)}
-          required
-        />
+        <div>
+          <label className="text-xs font-mono uppercase text-muted-foreground tracking-widest">
+            Skills Required
+          </label>
+          <div className="mt-1 space-y-3">
+            {/* Selected Skills Tags */}
+            {selectedSkills.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {selectedSkills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-secondary rounded-md text-sm"
+                  >
+                    {skill}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSkill(skill)}
+                      className="hover:text-red-500 transition-colors"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            
+            {/* Default Skills Options */}
+            <div className="flex flex-wrap gap-2">
+              {defaultSkills.map((skill) => (
+                <button
+                  key={skill}
+                  type="button"
+                  onClick={() => handleSkillToggle(skill)}
+                  className={`px-3 py-1 text-sm rounded-md transition-colors ${
+                    selectedSkills.includes(skill)
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary hover:bg-secondary/80"
+                  }`}
+                >
+                  {skill}
+                </button>
+              ))}
+            </div>
 
-        <Field
-          label="Experience Required"
-          placeholder="e.g. 3-5 years"
-          value={experienceRequired}
-          onChange={(e) => setExperienceRequired(e.target.value)}
-          required
-        />
+            {/* Add Custom Skill */}
+            {!showCustomSkillInput ? (
+              <button
+                type="button"
+                onClick={() => setShowCustomSkillInput(true)}
+                className="text-sm text-primary hover:underline flex items-center gap-1"
+              >
+                <Plus className="h-4 w-4" />
+                Add more skills
+              </button>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Enter custom skill"
+                  value={customSkill}
+                  onChange={(e) => setCustomSkill(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
+                  className="flex-1 px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none focus:ring-primary"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCustomSkill}
+                  className="px-4 py-2.5 bg-primary text-primary-foreground rounded-md text-sm font-semibold hover:opacity-90"
+                >
+                  Add
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCustomSkillInput(false);
+                    setCustomSkill("");
+                  }}
+                  className="px-4 py-2.5 ring-1 ring-border rounded-md text-sm font-semibold hover:bg-secondary"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-mono uppercase text-muted-foreground tracking-widest">
+            Experience Required
+          </label>
+          <Select value={experienceRequired} onValueChange={setExperienceRequired}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select experience" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">1 year</SelectItem>
+              <SelectItem value="2">2 years</SelectItem>
+              <SelectItem value="3">3 years</SelectItem>
+              <SelectItem value="4">4 years</SelectItem>
+              <SelectItem value="5">5 years</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
         <Field
           label="Salary Range (Optional)"

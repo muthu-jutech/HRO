@@ -67,9 +67,33 @@ function Modal({ isOpen, onClose, children, title, onBack }: { isOpen: boolean; 
 // Talent Search Popup
 function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boolean; onClose: () => void; onViewCandidate: (candidate: any) => void }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [skills, setSkills] = useState("");
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [customSkill, setCustomSkill] = useState("");
+  const [showCustomSkillInput, setShowCustomSkillInput] = useState(false);
   const [experience, setExperience] = useState("all");
   const [location, setLocation] = useState("");
+
+  const defaultSkills = ["React", "Node.js", "TypeScript", "JavaScript", "Python", "Django", "HTML", "CSS", "REST APIs", "Git", "GitHub", "Tailwind CSS", "SQL", "Java", "AWS"];
+
+  const handleSkillToggle = (skill: string) => {
+    if (selectedSkills.includes(skill)) {
+      setSelectedSkills(selectedSkills.filter(s => s !== skill));
+    } else {
+      setSelectedSkills([...selectedSkills, skill]);
+    }
+  };
+
+  const handleRemoveSkill = (skill: string) => {
+    setSelectedSkills(selectedSkills.filter(s => s !== skill));
+  };
+
+  const handleAddCustomSkill = () => {
+    if (customSkill.trim() && !selectedSkills.includes(customSkill.trim())) {
+      setSelectedSkills([...selectedSkills, customSkill.trim()]);
+      setCustomSkill("");
+      setShowCustomSkillInput(false);
+    }
+  };
 
   const dummyCandidates = [
     { id: 1, name: "Sarah Johnson", role: "Senior Software Engineer", location: "San Francisco, CA", experience: "8 years", skills: ["React", "Node.js", "TypeScript"], match: 92 },
@@ -96,11 +120,83 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
           </div>
           <div>
             <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Skills / Keywords</label>
-            <Input
-              placeholder="e.g. React, Python, Sales"
-              value={skills}
-              onChange={(e) => setSkills(e.target.value)}
-            />
+            <div className="space-y-3">
+              {/* Selected Skills Tags */}
+              {selectedSkills.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {selectedSkills.map((skill) => (
+                    <Badge
+                      key={skill}
+                      variant="secondary"
+                      className="px-3 py-1 text-sm flex items-center gap-1"
+                    >
+                      {skill}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSkill(skill)}
+                        className="ml-1 hover:text-red-500 transition-colors"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              )}
+              
+              {/* Default Skills Options */}
+              <div className="flex flex-wrap gap-2">
+                {defaultSkills.map((skill) => (
+                  <Badge
+                    key={skill}
+                    variant={selectedSkills.includes(skill) ? "default" : "outline"}
+                    className="px-3 py-1 text-sm cursor-pointer hover:bg-primary/50 transition-colors"
+                    onClick={() => handleSkillToggle(skill)}
+                  >
+                    {skill}
+                  </Badge>
+                ))}
+              </div>
+
+              {/* Add Custom Skill */}
+              {!showCustomSkillInput ? (
+                <button
+                  type="button"
+                  onClick={() => setShowCustomSkillInput(true)}
+                  className="text-sm text-primary hover:underline flex items-center gap-1"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add more skills
+                </button>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Enter custom skill"
+                    value={customSkill}
+                    onChange={(e) => setCustomSkill(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleAddCustomSkill}
+                  >
+                    Add
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setShowCustomSkillInput(false);
+                      setCustomSkill("");
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -111,20 +207,62 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Levels</SelectItem>
-                  <SelectItem value="0-2">0-2 years</SelectItem>
-                  <SelectItem value="3-5">3-5 years</SelectItem>
-                  <SelectItem value="5-10">5-10 years</SelectItem>
-                  <SelectItem value="10+">10+ years</SelectItem>
+                  <SelectItem value="1">1 year</SelectItem>
+                  <SelectItem value="2">2 years</SelectItem>
+                  <SelectItem value="3">3 years</SelectItem>
+                  <SelectItem value="4">4 years</SelectItem>
+                  <SelectItem value="5">5 years</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
               <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Location</label>
-              <Input
-                placeholder="City or Remote"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-              />
+              <Select value={location} onValueChange={setLocation}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a district" />
+                </SelectTrigger>
+                <SelectContent className="max-h-96">
+                  <SelectItem value="all">All Districts</SelectItem>
+                  <SelectItem value="Ariyalur">Ariyalur</SelectItem>
+                  <SelectItem value="Chengalpattu">Chengalpattu</SelectItem>
+                  <SelectItem value="Chennai">Chennai</SelectItem>
+                  <SelectItem value="Coimbatore">Coimbatore</SelectItem>
+                  <SelectItem value="Cuddalore">Cuddalore</SelectItem>
+                  <SelectItem value="Dharmapuri">Dharmapuri</SelectItem>
+                  <SelectItem value="Dindigul">Dindigul</SelectItem>
+                  <SelectItem value="Erode">Erode</SelectItem>
+                  <SelectItem value="Kallakurichi">Kallakurichi</SelectItem>
+                  <SelectItem value="Kanchipuram">Kanchipuram</SelectItem>
+                  <SelectItem value="Kanniyakumari">Kanniyakumari</SelectItem>
+                  <SelectItem value="Karur">Karur</SelectItem>
+                  <SelectItem value="Krishnagiri">Krishnagiri</SelectItem>
+                  <SelectItem value="Madurai">Madurai</SelectItem>
+                  <SelectItem value="Mayiladuthurai">Mayiladuthurai</SelectItem>
+                  <SelectItem value="Nagapattinam">Nagapattinam</SelectItem>
+                  <SelectItem value="Namakkal">Namakkal</SelectItem>
+                  <SelectItem value="Nilgiris">Nilgiris</SelectItem>
+                  <SelectItem value="Perambalur">Perambalur</SelectItem>
+                  <SelectItem value="Pudukkottai">Pudukkottai</SelectItem>
+                  <SelectItem value="Ramanathapuram">Ramanathapuram</SelectItem>
+                  <SelectItem value="Ranipet">Ranipet</SelectItem>
+                  <SelectItem value="Salem">Salem</SelectItem>
+                  <SelectItem value="Sivaganga">Sivaganga</SelectItem>
+                  <SelectItem value="Tenkasi">Tenkasi</SelectItem>
+                  <SelectItem value="Thanjavur">Thanjavur</SelectItem>
+                  <SelectItem value="Theni">Theni</SelectItem>
+                  <SelectItem value="Thoothukudi">Thoothukudi</SelectItem>
+                  <SelectItem value="Tiruchirappalli">Tiruchirappalli</SelectItem>
+                  <SelectItem value="Tirunelveli">Tirunelveli</SelectItem>
+                  <SelectItem value="Tirupathur">Tirupathur</SelectItem>
+                  <SelectItem value="Tiruppur">Tiruppur</SelectItem>
+                  <SelectItem value="Tiruvallur">Tiruvallur</SelectItem>
+                  <SelectItem value="Tiruvannamalai">Tiruvannamalai</SelectItem>
+                  <SelectItem value="Tiruvarur">Tiruvarur</SelectItem>
+                  <SelectItem value="Vellore">Vellore</SelectItem>
+                  <SelectItem value="Viluppuram">Viluppuram</SelectItem>
+                  <SelectItem value="Virudhunagar">Virudhunagar</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <Button className="w-full">
@@ -195,7 +333,32 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
     workMode: "remote",
     employmentType: "Full-time"
   });
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [customSkill, setCustomSkill] = useState("");
+  const [showCustomSkillInput, setShowCustomSkillInput] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const defaultSkills = ["React", "Node.js", "TypeScript", "JavaScript", "HTML", "CSS", "REST APIs", "Git", "GitHub", "Tailwind CSS"];
+
+  const handleSkillToggle = (skill: string) => {
+    if (selectedSkills.includes(skill)) {
+      setSelectedSkills(selectedSkills.filter(s => s !== skill));
+    } else {
+      setSelectedSkills([...selectedSkills, skill]);
+    }
+  };
+
+  const handleRemoveSkill = (skill: string) => {
+    setSelectedSkills(selectedSkills.filter(s => s !== skill));
+  };
+
+  const handleAddCustomSkill = () => {
+    if (customSkill.trim() && !selectedSkills.includes(customSkill.trim())) {
+      setSelectedSkills([...selectedSkills, customSkill.trim()]);
+      setCustomSkill("");
+      setShowCustomSkillInput(false);
+    }
+  };
 
   // Populate form when editing
   useEffect(() => {
@@ -211,6 +374,13 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
         workMode: "remote",
         employmentType: editingJob.type || "Full-time"
       });
+      // Parse existing skills into selectedSkills array
+      if (editingJob.skills) {
+        const existingSkills = editingJob.skills.split(',').map(s => s.trim()).filter(s => s);
+        setSelectedSkills(existingSkills);
+      } else {
+        setSelectedSkills([]);
+      }
     } else {
       // Reset form when creating new job
       setJobData({
@@ -224,12 +394,20 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
         workMode: "remote",
         employmentType: "Full-time"
       });
+      setSelectedSkills([]);
     }
+    setCustomSkill("");
+    setShowCustomSkillInput(false);
   }, [editingJob, isOpen]);
 
   const handleSubmit = async () => {
     if (!jobData.title || !jobData.location) {
       alert("Please fill in at least the job title and location.");
+      return;
+    }
+
+    if (selectedSkills.length === 0 && !jobData.skills) {
+      alert("Please select at least one skill.");
       return;
     }
 
@@ -240,7 +418,7 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
     // const {
     //   data: { user },
     // } = await supabase.auth.getUser();
-    const user = null; // Placeholder
+    const user = null as { id: string } | null; // Placeholder
 
     // Prepare payload matching the database schema
     const payload: Record<string, any> = {
@@ -248,14 +426,14 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
       type: jobData.employmentType,
       location: jobData.location,
       description: jobData.description || "No description provided",
-      skills: jobData.skills || "",
+      skills: selectedSkills.join(", ") || jobData.skills || "",
       experience_required: jobData.experience || "",
       salary: jobData.salary || "Negotiable",
       status: "active",
     };
 
     // Include recruiter_id only if a valid authenticated user exists
-    if (user?.id) {
+    if (user && user.id) {
       payload.recruiter_id = user.id;
     }
 
@@ -292,6 +470,9 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
         workMode: "remote",
         employmentType: "Full-time"
       });
+      setSelectedSkills([]);
+      setCustomSkill("");
+      setShowCustomSkillInput(false);
       onClose();
     }
   };
@@ -308,50 +489,172 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
               onChange={(e) => setJobData({ ...jobData, title: e.target.value })}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Location</label>
-              <Input
-                placeholder="e.g. San Francisco, CA"
-                value={jobData.location}
-                onChange={(e) => setJobData({ ...jobData, location: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Experience</label>
-              <Input
-                placeholder="e.g. 3-5 years"
-                value={jobData.experience}
-                onChange={(e) => setJobData({ ...jobData, experience: e.target.value })}
-              />
-            </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Location (City)</label>
+            <Select value={jobData.location} onValueChange={(value) => setJobData({ ...jobData, location: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a district" />
+              </SelectTrigger>
+              <SelectContent className="max-h-96">
+                <SelectItem value="Ariyalur">Ariyalur</SelectItem>
+                <SelectItem value="Chengalpattu">Chengalpattu</SelectItem>
+                <SelectItem value="Chennai">Chennai</SelectItem>
+                <SelectItem value="Coimbatore">Coimbatore</SelectItem>
+                <SelectItem value="Cuddalore">Cuddalore</SelectItem>
+                <SelectItem value="Dharmapuri">Dharmapuri</SelectItem>
+                <SelectItem value="Dindigul">Dindigul</SelectItem>
+                <SelectItem value="Erode">Erode</SelectItem>
+                <SelectItem value="Kallakurichi">Kallakurichi</SelectItem>
+                <SelectItem value="Kanchipuram">Kanchipuram</SelectItem>
+                <SelectItem value="Kanniyakumari">Kanniyakumari</SelectItem>
+                <SelectItem value="Karur">Karur</SelectItem>
+                <SelectItem value="Krishnagiri">Krishnagiri</SelectItem>
+                <SelectItem value="Madurai">Madurai</SelectItem>
+                <SelectItem value="Mayiladuthurai">Mayiladuthurai</SelectItem>
+                <SelectItem value="Nagapattinam">Nagapattinam</SelectItem>
+                <SelectItem value="Namakkal">Namakkal</SelectItem>
+                <SelectItem value="Nilgiris">Nilgiris</SelectItem>
+                <SelectItem value="Perambalur">Perambalur</SelectItem>
+                <SelectItem value="Pudukkottai">Pudukkottai</SelectItem>
+                <SelectItem value="Ramanathapuram">Ramanathapuram</SelectItem>
+                <SelectItem value="Ranipet">Ranipet</SelectItem>
+                <SelectItem value="Salem">Salem</SelectItem>
+                <SelectItem value="Sivaganga">Sivaganga</SelectItem>
+                <SelectItem value="Tenkasi">Tenkasi</SelectItem>
+                <SelectItem value="Thanjavur">Thanjavur</SelectItem>
+                <SelectItem value="Theni">Theni</SelectItem>
+                <SelectItem value="Thoothukudi">Thoothukudi</SelectItem>
+                <SelectItem value="Tiruchirappalli">Tiruchirappalli</SelectItem>
+                <SelectItem value="Tirunelveli">Tirunelveli</SelectItem>
+                <SelectItem value="Tirupathur">Tirupathur</SelectItem>
+                <SelectItem value="Tiruppur">Tiruppur</SelectItem>
+                <SelectItem value="Tiruvallur">Tiruvallur</SelectItem>
+                <SelectItem value="Tiruvannamalai">Tiruvannamalai</SelectItem>
+                <SelectItem value="Tiruvarur">Tiruvarur</SelectItem>
+                <SelectItem value="Vellore">Vellore</SelectItem>
+                <SelectItem value="Viluppuram">Viluppuram</SelectItem>
+                <SelectItem value="Virudhunagar">Virudhunagar</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Salary Range</label>
-              <Input
-                placeholder="e.g. $120,000 - $150,000"
-                value={jobData.salary}
-                onChange={(e) => setJobData({ ...jobData, salary: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Number of Openings</label>
-              <Input
-                type="number"
-                placeholder="e.g. 2"
-                value={jobData.openings}
-                onChange={(e) => setJobData({ ...jobData, openings: e.target.value })}
-              />
-            </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Experience</label>
+            <Select value={jobData.experience} onValueChange={(value) => setJobData({ ...jobData, experience: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select experience" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">1 year</SelectItem>
+                <SelectItem value="2">2 years</SelectItem>
+                <SelectItem value="3">3 years</SelectItem>
+                <SelectItem value="4">4 years</SelectItem>
+                <SelectItem value="5">5 years</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Salary Range</label>
+            <Input
+              placeholder="e.g. ₹6,00,000 - ₹9,00,000 per annum"
+              value={jobData.salary}
+              onChange={(e) => setJobData({ ...jobData, salary: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Number of Openings</label>
+            <Input
+              type="number"
+              placeholder="e.g. 2"
+              min="0"
+              className="[&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield]"
+              value={jobData.openings}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === '' || parseInt(value) >= 0) {
+                  setJobData({ ...jobData, openings: value });
+                }
+              }}
+            />
           </div>
           <div>
             <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Required Skills</label>
-            <Input
-              placeholder="e.g. React, Node.js, TypeScript"
-              value={jobData.skills}
-              onChange={(e) => setJobData({ ...jobData, skills: e.target.value })}
-            />
+            <div className="space-y-3">
+              {/* Selected Skills Tags */}
+              {selectedSkills.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {selectedSkills.map((skill) => (
+                    <Badge
+                      key={skill}
+                      variant="secondary"
+                      className="px-3 py-1 text-sm flex items-center gap-1"
+                    >
+                      {skill}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSkill(skill)}
+                        className="ml-1 hover:text-red-500 transition-colors"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              )}
+              
+              {/* Default Skills Options */}
+              <div className="flex flex-wrap gap-2">
+                {defaultSkills.map((skill) => (
+                  <Badge
+                    key={skill}
+                    variant={selectedSkills.includes(skill) ? "default" : "outline"}
+                    className="px-3 py-1 text-sm cursor-pointer hover:bg-primary/50 transition-colors"
+                    onClick={() => handleSkillToggle(skill)}
+                  >
+                    {skill}
+                  </Badge>
+                ))}
+              </div>
+
+              {/* Add Custom Skill */}
+              {!showCustomSkillInput ? (
+                <button
+                  type="button"
+                  onClick={() => setShowCustomSkillInput(true)}
+                  className="text-sm text-primary hover:underline flex items-center gap-1"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add more skills
+                </button>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Enter custom skill"
+                    value={customSkill}
+                    onChange={(e) => setCustomSkill(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && handleAddCustomSkill()}
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleAddCustomSkill}
+                  >
+                    Add
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setShowCustomSkillInput(false);
+                      setCustomSkill("");
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
           <div>
             <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Job Description</label>
@@ -761,52 +1064,6 @@ function MyJobsPopup({ isOpen, onClose, onViewApplications, onEditJob, onBack }:
             </Card>
           ))
         )}
-      </div>
-    </Modal>
-  );
-}
-
-// Pipeline Popup
-function PipelinePopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const pipelineStages = [
-    { name: "Applied", count: 45, color: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
-    { name: "Screening", count: 23, color: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" },
-    { name: "Shortlisted", count: 12, color: "bg-purple-500/20 text-purple-300 border-purple-500/30" },
-    { name: "Interview", count: 8, color: "bg-orange-500/20 text-orange-300 border-orange-500/30" },
-    { name: "Selected", count: 3, color: "bg-green-500/20 text-green-300 border-green-500/30" },
-  ];
-
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Hiring Pipeline">
-      <div className="space-y-4">
-        <div className="grid grid-cols-5 gap-3">
-          {pipelineStages.map((stage) => (
-            <Card key={stage.name} className={`p-4 text-center ${stage.color}`}>
-              <div className="text-2xl font-bold">{stage.count}</div>
-              <div className="text-xs mt-1">{stage.name}</div>
-            </Card>
-          ))}
-        </div>
-        <div className="border-t border-border pt-4">
-          <h3 className="text-sm font-semibold mb-3">Recent Activity</h3>
-          <div className="space-y-2">
-            <div className="flex items-center gap-3 text-sm">
-              <CheckCircle className="h-4 w-4 text-green-400" />
-              <span>Sarah Johnson moved to Interview stage</span>
-              <span className="text-xs text-muted-foreground ml-auto">2 hours ago</span>
-            </div>
-            <div className="flex items-center gap-3 text-sm">
-              <Clock className="h-4 w-4 text-yellow-400" />
-              <span>Michael Chen added to Screening</span>
-              <span className="text-xs text-muted-foreground ml-auto">5 hours ago</span>
-            </div>
-            <div className="flex items-center gap-3 text-sm">
-              <Star className="h-4 w-4 text-primary" />
-              <span>Emily Davis shortlisted for Senior Developer</span>
-              <span className="text-xs text-muted-foreground ml-auto">1 day ago</span>
-            </div>
-          </div>
-        </div>
       </div>
     </Modal>
   );
@@ -1579,7 +1836,6 @@ function RecruiterShell() {
   const [talentSearchOpen, setTalentSearchOpen] = useState(false);
   const [postJobOpen, setPostJobOpen] = useState(false);
   const [myJobsOpen, setMyJobsOpen] = useState(false);
-  const [pipelineOpen, setPipelineOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState<any>(null);
   const [candidateDetailOpen, setCandidateDetailOpen] = useState(false);
@@ -1605,12 +1861,6 @@ function RecruiterShell() {
   const handleMyJobsClick = (e: React.MouseEvent) => {
     e.preventDefault();
     setMyJobsOpen(true);
-    setMobileMenuOpen(false);
-  };
-
-  const handlePipelineClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setPipelineOpen(true);
     setMobileMenuOpen(false);
   };
 
@@ -1671,12 +1921,6 @@ function RecruiterShell() {
               My Jobs
             </button>
             <button 
-              onClick={handlePipelineClick}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Pipeline
-            </button>
-            <button 
               onClick={handleProfileClick}
               className="size-8 rounded-full bg-secondary grid place-items-center text-xs font-semibold hover:bg-secondary/80 transition-colors"
             >
@@ -1719,12 +1963,6 @@ function RecruiterShell() {
               My Jobs
             </button>
             <button 
-              onClick={handlePipelineClick}
-              className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
-            >
-              Pipeline
-            </button>
-            <button 
               onClick={handleProfileClick}
               className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
             >
@@ -1751,7 +1989,6 @@ function RecruiterShell() {
         onViewCandidateProfile={handleViewApplicantProfile}
         onBack={() => setApplicantReportOpen(false)}
       />
-      <PipelinePopup isOpen={pipelineOpen} onClose={() => setPipelineOpen(false)} />
       <RecruiterProfilePopup isOpen={profileOpen} onClose={() => setProfileOpen(false)} />
       <CandidateDetailPopup 
         isOpen={candidateDetailOpen} 
@@ -1809,18 +2046,57 @@ function TalentSearch() {
         <div className="text-xs text-muted-foreground font-mono">{candidates.length} candidates indexed</div>
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
         <ActionCard title="Post New Mandate" description="Create a new job listing for your next role." action="Create a Job" href="/recruiter/post-job" />
         <ActionCard title="Search Talent" description="Filter verified candidates by skills, city, and experience." action="Search now" href="/recruiter" />
-        <ActionCard title="Review Pipeline" description="Track shortlisted candidates and move them through hiring stages." action="Open pipeline" href="/recruiter" />
       </div>
 
       <div className="mt-8 grid md:grid-cols-4 gap-3 p-3 bg-card ring-1 ring-border rounded-xl">
         <input className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none md:col-span-2" placeholder="Keywords / Skills (e.g. Python, Sales)" />
         <select className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm text-muted-foreground">
-          <option>Any Experience</option><option>0–2 years</option><option>3–5 years</option><option>5–10 years</option><option>10+ years</option>
+          <option>Any Experience</option><option>1 year</option><option>2 years</option><option>3 years</option><option>4 years</option><option>5 years</option>
         </select>
-        <input className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none" placeholder="Target City" />
+        <select className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none">
+          <option>Target District</option>
+          <option>Ariyalur</option>
+          <option>Chengalpattu</option>
+          <option>Chennai</option>
+          <option>Coimbatore</option>
+          <option>Cuddalore</option>
+          <option>Dharmapuri</option>
+          <option>Dindigul</option>
+          <option>Erode</option>
+          <option>Kallakurichi</option>
+          <option>Kanchipuram</option>
+          <option>Kanniyakumari</option>
+          <option>Karur</option>
+          <option>Krishnagiri</option>
+          <option>Madurai</option>
+          <option>Mayiladuthurai</option>
+          <option>Nagapattinam</option>
+          <option>Namakkal</option>
+          <option>Nilgiris</option>
+          <option>Perambalur</option>
+          <option>Pudukkottai</option>
+          <option>Ramanathapuram</option>
+          <option>Ranipet</option>
+          <option>Salem</option>
+          <option>Sivaganga</option>
+          <option>Tenkasi</option>
+          <option>Thanjavur</option>
+          <option>Theni</option>
+          <option>Thoothukudi</option>
+          <option>Tiruchirappalli</option>
+          <option>Tirunelveli</option>
+          <option>Tirupathur</option>
+          <option>Tiruppur</option>
+          <option>Tiruvallur</option>
+          <option>Tiruvannamalai</option>
+          <option>Tiruvarur</option>
+          <option>Vellore</option>
+          <option>Viluppuram</option>
+          <option>Virudhunagar</option>
+        </select>
         <button className="md:col-span-4 px-6 py-2.5 bg-primary text-primary-foreground rounded-md text-sm font-semibold">Apply Filters</button>
       </div>
 
@@ -1857,11 +2133,11 @@ function TalentSearch() {
                     <div className="flex flex-wrap gap-1">
                       {Array.isArray(c.skills) && c.skills.length > 0 ? (
                         c.skills.slice(0, 3).map((skill: string, sIdx: number) => (
-                          <span key={`${skill}-${sIdx}`} className="text-[10px] font-mono px-2 py-0.5 bg-secondary rounded">{skill}</span>
+                          <Badge key={`${skill}-${sIdx}`} variant="secondary" className="text-[10px] font-mono px-2 py-0.5">{skill}</Badge>
                           )
                         )
                       ) : (
-                        <span className="text-[10px] font-mono px-2 py-0.5 bg-secondary rounded">No skills</span>
+                        <Badge variant="secondary" className="text-[10px] font-mono px-2 py-0.5">No skills</Badge>
                       )}
                     </div>
                   </td>

@@ -54,7 +54,7 @@ function LoginPage() {
       }
       navigate({ to: "/recruiter" });
     } else if (user.user_role === 'admin') {
-      navigate({ to: "/admin.database" });
+      navigate({ to: "/admin/database" });
     } else {
       navigate({ to: "/candidate" });
     }

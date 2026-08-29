@@ -58,7 +58,6 @@ function RecruiterProfile() {
   const [industries, setIndustries] = useState<string[]>([]);
   const [newIndustry, setNewIndustry] = useState("");
   const [hiringLocations, setHiringLocations] = useState<string[]>([]);
-  const [newHiringLocation, setNewHiringLocation] = useState("");
 
   const [companyInfo, setCompanyInfo] = useState({
     company_name: "",
@@ -83,7 +82,6 @@ function RecruiterProfile() {
 
   const [newJobCategory, setNewJobCategory] = useState("");
   const [newRequiredSkill, setNewRequiredSkill] = useState("");
-  const [newHiringPrefLocation, setNewHiringPrefLocation] = useState("");
 
   const [professionalLinks, setProfessionalLinks] = useState<ProfessionalLinks>({
     linkedin: "",
@@ -220,13 +218,6 @@ function RecruiterProfile() {
     setIndustries(industries.filter((ind) => ind !== industry));
   };
 
-  const addHiringLocation = () => {
-    if (newHiringLocation.trim() && !hiringLocations.includes(newHiringLocation.trim())) {
-      setHiringLocations([...hiringLocations, newHiringLocation.trim()]);
-      setNewHiringLocation("");
-    }
-  };
-
   const removeHiringLocation = (location: string) => {
     setHiringLocations(hiringLocations.filter((loc) => loc !== location));
   };
@@ -263,16 +254,6 @@ function RecruiterProfile() {
       ...hiringPreferences,
       required_skills: hiringPreferences.required_skills.filter((s) => s !== skill)
     });
-  };
-
-  const addHiringPrefLocation = () => {
-    if (newHiringPrefLocation.trim() && !hiringPreferences.hiring_location.includes(newHiringPrefLocation.trim())) {
-      setHiringPreferences({
-        ...hiringPreferences,
-        hiring_location: [...hiringPreferences.hiring_location, newHiringPrefLocation.trim()]
-      });
-      setNewHiringPrefLocation("");
-    }
   };
 
   const removeHiringPrefLocation = (location: string) => {
@@ -588,11 +569,11 @@ function RecruiterProfile() {
                           <SelectValue placeholder="Select experience" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="0-1">0-1 years</SelectItem>
-                          <SelectItem value="1-3">1-3 years</SelectItem>
-                          <SelectItem value="3-5">3-5 years</SelectItem>
-                          <SelectItem value="5-10">5-10 years</SelectItem>
-                          <SelectItem value="10+">10+ years</SelectItem>
+                          <SelectItem value="1">1 year</SelectItem>
+                          <SelectItem value="2">2 years</SelectItem>
+                          <SelectItem value="3">3 years</SelectItem>
+                          <SelectItem value="4">4 years</SelectItem>
+                          <SelectItem value="5">5 years</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -697,13 +678,58 @@ function RecruiterProfile() {
                     <div>
                       <Label>Hiring Locations</Label>
                       <div className="flex gap-2 mt-2">
-                        <Input
-                          placeholder="Add hiring location (e.g., New York, Remote)"
-                          value={newHiringLocation}
-                          onChange={(e) => setNewHiringLocation(e.target.value)}
-                          onKeyPress={(e) => e.key === "Enter" && addHiringLocation()}
-                        />
-                        <Button onClick={addHiringLocation}>Add</Button>
+                        <Select
+                          value=""
+                          onValueChange={(value) => {
+                            if (value && !hiringLocations.includes(value)) {
+                              setHiringLocations([...hiringLocations, value]);
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="flex-1">
+                            <SelectValue placeholder="Select a district" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-96">
+                            <SelectItem value="Ariyalur">Ariyalur</SelectItem>
+                            <SelectItem value="Chengalpattu">Chengalpattu</SelectItem>
+                            <SelectItem value="Chennai">Chennai</SelectItem>
+                            <SelectItem value="Coimbatore">Coimbatore</SelectItem>
+                            <SelectItem value="Cuddalore">Cuddalore</SelectItem>
+                            <SelectItem value="Dharmapuri">Dharmapuri</SelectItem>
+                            <SelectItem value="Dindigul">Dindigul</SelectItem>
+                            <SelectItem value="Erode">Erode</SelectItem>
+                            <SelectItem value="Kallakurichi">Kallakurichi</SelectItem>
+                            <SelectItem value="Kanchipuram">Kanchipuram</SelectItem>
+                            <SelectItem value="Kanniyakumari">Kanniyakumari</SelectItem>
+                            <SelectItem value="Karur">Karur</SelectItem>
+                            <SelectItem value="Krishnagiri">Krishnagiri</SelectItem>
+                            <SelectItem value="Madurai">Madurai</SelectItem>
+                            <SelectItem value="Mayiladuthurai">Mayiladuthurai</SelectItem>
+                            <SelectItem value="Nagapattinam">Nagapattinam</SelectItem>
+                            <SelectItem value="Namakkal">Namakkal</SelectItem>
+                            <SelectItem value="Nilgiris">Nilgiris</SelectItem>
+                            <SelectItem value="Perambalur">Perambalur</SelectItem>
+                            <SelectItem value="Pudukkottai">Pudukkottai</SelectItem>
+                            <SelectItem value="Ramanathapuram">Ramanathapuram</SelectItem>
+                            <SelectItem value="Ranipet">Ranipet</SelectItem>
+                            <SelectItem value="Salem">Salem</SelectItem>
+                            <SelectItem value="Sivaganga">Sivaganga</SelectItem>
+                            <SelectItem value="Tenkasi">Tenkasi</SelectItem>
+                            <SelectItem value="Thanjavur">Thanjavur</SelectItem>
+                            <SelectItem value="Theni">Theni</SelectItem>
+                            <SelectItem value="Thoothukudi">Thoothukudi</SelectItem>
+                            <SelectItem value="Tiruchirappalli">Tiruchirappalli</SelectItem>
+                            <SelectItem value="Tirunelveli">Tirunelveli</SelectItem>
+                            <SelectItem value="Tirupathur">Tirupathur</SelectItem>
+                            <SelectItem value="Tiruppur">Tiruppur</SelectItem>
+                            <SelectItem value="Tiruvallur">Tiruvallur</SelectItem>
+                            <SelectItem value="Tiruvannamalai">Tiruvannamalai</SelectItem>
+                            <SelectItem value="Tiruvarur">Tiruvarur</SelectItem>
+                            <SelectItem value="Vellore">Vellore</SelectItem>
+                            <SelectItem value="Viluppuram">Viluppuram</SelectItem>
+                            <SelectItem value="Virudhunagar">Virudhunagar</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                       <div className="flex flex-wrap gap-2 mt-2">
                         {hiringLocations.map((location, index) => (
@@ -1014,10 +1040,11 @@ function RecruiterProfile() {
                             <SelectValue placeholder="Select experience level" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="entry">Entry Level</SelectItem>
-                            <SelectItem value="mid">Mid Level</SelectItem>
-                            <SelectItem value="senior">Senior Level</SelectItem>
-                            <SelectItem value="executive">Executive</SelectItem>
+                            <SelectItem value="1">1 year</SelectItem>
+                            <SelectItem value="2">2 years</SelectItem>
+                            <SelectItem value="3">3 years</SelectItem>
+                            <SelectItem value="4">4 years</SelectItem>
+                            <SelectItem value="5">5 years</SelectItem>
                             <SelectItem value="any">Any Level</SelectItem>
                           </SelectContent>
                         </Select>
@@ -1067,13 +1094,61 @@ function RecruiterProfile() {
                     <div>
                       <Label>Hiring Locations</Label>
                       <div className="flex gap-2 mt-2">
-                        <Input
-                          placeholder="Add hiring location (e.g., New York, Remote)"
-                          value={newHiringPrefLocation}
-                          onChange={(e) => setNewHiringPrefLocation(e.target.value)}
-                          onKeyPress={(e) => e.key === "Enter" && addHiringPrefLocation()}
-                        />
-                        <Button onClick={addHiringPrefLocation}>Add</Button>
+                        <Select
+                          value=""
+                          onValueChange={(value) => {
+                            if (value && !hiringPreferences.hiring_location.includes(value)) {
+                              setHiringPreferences({
+                                ...hiringPreferences,
+                                hiring_location: [...hiringPreferences.hiring_location, value]
+                              });
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="flex-1">
+                            <SelectValue placeholder="Select a district" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-96">
+                            <SelectItem value="Ariyalur">Ariyalur</SelectItem>
+                            <SelectItem value="Chengalpattu">Chengalpattu</SelectItem>
+                            <SelectItem value="Chennai">Chennai</SelectItem>
+                            <SelectItem value="Coimbatore">Coimbatore</SelectItem>
+                            <SelectItem value="Cuddalore">Cuddalore</SelectItem>
+                            <SelectItem value="Dharmapuri">Dharmapuri</SelectItem>
+                            <SelectItem value="Dindigul">Dindigul</SelectItem>
+                            <SelectItem value="Erode">Erode</SelectItem>
+                            <SelectItem value="Kallakurichi">Kallakurichi</SelectItem>
+                            <SelectItem value="Kanchipuram">Kanchipuram</SelectItem>
+                            <SelectItem value="Kanniyakumari">Kanniyakumari</SelectItem>
+                            <SelectItem value="Karur">Karur</SelectItem>
+                            <SelectItem value="Krishnagiri">Krishnagiri</SelectItem>
+                            <SelectItem value="Madurai">Madurai</SelectItem>
+                            <SelectItem value="Mayiladuthurai">Mayiladuthurai</SelectItem>
+                            <SelectItem value="Nagapattinam">Nagapattinam</SelectItem>
+                            <SelectItem value="Namakkal">Namakkal</SelectItem>
+                            <SelectItem value="Nilgiris">Nilgiris</SelectItem>
+                            <SelectItem value="Perambalur">Perambalur</SelectItem>
+                            <SelectItem value="Pudukkottai">Pudukkottai</SelectItem>
+                            <SelectItem value="Ramanathapuram">Ramanathapuram</SelectItem>
+                            <SelectItem value="Ranipet">Ranipet</SelectItem>
+                            <SelectItem value="Salem">Salem</SelectItem>
+                            <SelectItem value="Sivaganga">Sivaganga</SelectItem>
+                            <SelectItem value="Tenkasi">Tenkasi</SelectItem>
+                            <SelectItem value="Thanjavur">Thanjavur</SelectItem>
+                            <SelectItem value="Theni">Theni</SelectItem>
+                            <SelectItem value="Thoothukudi">Thoothukudi</SelectItem>
+                            <SelectItem value="Tiruchirappalli">Tiruchirappalli</SelectItem>
+                            <SelectItem value="Tirunelveli">Tirunelveli</SelectItem>
+                            <SelectItem value="Tirupathur">Tirupathur</SelectItem>
+                            <SelectItem value="Tiruppur">Tiruppur</SelectItem>
+                            <SelectItem value="Tiruvallur">Tiruvallur</SelectItem>
+                            <SelectItem value="Tiruvannamalai">Tiruvannamalai</SelectItem>
+                            <SelectItem value="Tiruvarur">Tiruvarur</SelectItem>
+                            <SelectItem value="Vellore">Vellore</SelectItem>
+                            <SelectItem value="Viluppuram">Viluppuram</SelectItem>
+                            <SelectItem value="Virudhunagar">Virudhunagar</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                       <div className="flex flex-wrap gap-2 mt-2">
                         {hiringPreferences.hiring_location.map((location, index) => (
