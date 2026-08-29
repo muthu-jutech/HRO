@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/admin/mailer")({
   head: () => ({ meta: [{ title: "Bulk Mail System — Admin" }] }),
@@ -15,10 +14,13 @@ function MailerPage() {
 
   useEffect(() => {
     const loadCounts = async () => {
-      const [candidateRes, recruiterRes] = await Promise.all([
-        supabase.from("candidates").select("id", { count: "exact", head: true }),
-        supabase.from("recruiters").select("id", { count: "exact", head: true }),
-      ]);
+      // TODO: Replace with local database queries
+      // const [candidateRes, recruiterRes] = await Promise.all([
+      //   supabase.from("candidates").select("id", { count: "exact", head: true }),
+      //   supabase.from("recruiters").select("id", { count: "exact", head: true }),
+      // ]);
+      const candidateRes = { count: 0 };
+      const recruiterRes = { count: 0 };
 
       setCounts({
         candidates: candidateRes.count || 0,

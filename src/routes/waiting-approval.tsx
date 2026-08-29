@@ -1,5 +1,4 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/waiting-approval")({
   component: WaitingApproval,
@@ -9,7 +8,8 @@ function WaitingApproval() {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    // TODO: Replace with local database logout
+    // await supabase.auth.signOut();
     navigate({ to: "/login" });
   };
 

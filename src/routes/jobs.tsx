@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicHeader, PublicFooter } from "@/components/site/PublicHeader";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/jobs")({
   head: () => ({
@@ -24,7 +23,10 @@ function JobsPage() {
 
   useEffect(() => {
     async function fetchJobs() {
-      const { data, error } = await supabase.from("jobs").select("*");
+      // TODO: Replace with local database query
+      // const { data, error } = await supabase.from("jobs").select("*");
+      const error = new Error("Local database not implemented");
+      const data: any[] = [];
 
       if (error) {
         console.error("Error fetching jobs:", error.message);

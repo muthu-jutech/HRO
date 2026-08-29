@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { 
   Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter 
 } from "@/components/ui/card";
@@ -13,10 +13,10 @@ import {
 } from "@/components/ui/select";
 import { 
   User, Briefcase, FileText, Bookmark, Star, Bell, Settings, 
-  Search, MapPin, DollarSign, Clock, CheckCircle, XCircle, 
-  Eye, Download, Upload, ChevronRight, Plus, Filter, LogOut,
+  Search, MapPin, IndianRupee, Clock, CheckCircle, XCircle, 
+  Download, Upload, ChevronRight, Plus, Filter, LogOut,
   Building, Calendar, Mail, Phone, Linkedin, Github, Globe,
-  GraduationCap, Award, Target, Home, Building2
+  GraduationCap, Award, Target, Home, Building2, X, Loader
 } from "lucide-react";
 
 export const Route = createFileRoute("/candidate")({
@@ -40,7 +40,7 @@ let dummyCandidate = {
   education: "B.S. Computer Science, Stanford University",
   preferred_job_role: "Senior Software Engineer",
   preferred_location: "San Francisco, CA (Remote)",
-  expected_salary: "$150,000 - $180,000",
+  expected_salary: "₹12,50,000 - ₹15,00,000",
   notice_period: "2 weeks",
   availability: "Immediately",
   work_mode: "Remote",
@@ -59,7 +59,7 @@ const dummyJobs = [
     title: "Senior Software Engineer",
     company: "Tech Giants Inc.",
     location: "San Francisco, CA",
-    salary: "$160,000 - $200,000",
+    salary: "₹13,30,000 - ₹16,60,000",
     type: "Full-time",
     mode: "Remote",
     skills: ["React", "Node.js", "TypeScript"],
@@ -71,7 +71,7 @@ const dummyJobs = [
     title: "Full Stack Developer",
     company: "Startup Hub",
     location: "Austin, TX",
-    salary: "$140,000 - $170,000",
+    salary: "₹11,60,000 - ₹14,10,000",
     type: "Full-time",
     mode: "Hybrid",
     skills: ["React", "Python", "AWS"],
@@ -83,7 +83,7 @@ const dummyJobs = [
     title: "Lead Developer",
     company: "Enterprise Solutions",
     location: "New York, NY",
-    salary: "$180,000 - $220,000",
+    salary: "₹14,90,000 - ₹18,30,000",
     type: "Full-time",
     mode: "On-site",
     skills: ["TypeScript", "Node.js", "PostgreSQL"],
@@ -95,7 +95,7 @@ const dummyJobs = [
     title: "Software Architect",
     company: "Cloud Systems",
     location: "Seattle, WA",
-    salary: "$190,000 - $240,000",
+    salary: "₹15,80,000 - ₹19,90,000",
     type: "Full-time",
     mode: "Remote",
     skills: ["AWS", "Docker", "Kubernetes"],
@@ -148,7 +148,7 @@ const dummySavedJobs = [
     title: "Senior Software Engineer",
     company: "Tech Giants Inc.",
     location: "San Francisco, CA",
-    salary: "$160,000 - $200,000",
+    salary: "₹13,30,000 - ₹16,60,000",
     saved_date: "2024-01-14"
   },
   {
@@ -156,41 +156,12 @@ const dummySavedJobs = [
     title: "Full Stack Developer",
     company: "Startup Hub",
     location: "Austin, TX",
-    salary: "$140,000 - $170,000",
+    salary: "₹11,60,000 - ₹14,10,000",
     saved_date: "2024-01-12"
   }
 ];
 
-const dummyNotifications = [
-  {
-    id: 1,
-    type: "application",
-    message: "Your application for Senior Software Engineer at Tech Giants Inc. has been shortlisted.",
-    time: "2 hours ago",
-    read: false
-  },
-  {
-    id: 2,
-    type: "job",
-    message: "New job matching your profile: Software Architect at Cloud Systems",
-    time: "5 hours ago",
-    read: false
-  },
-  {
-    id: 3,
-    type: "interview",
-    message: "Interview scheduled for Full Stack Developer position at Startup Hub",
-    time: "1 day ago",
-    read: true
-  },
-  {
-    id: 4,
-    type: "recruiter",
-    message: "Recruiter from Enterprise Solutions viewed your profile",
-    time: "2 days ago",
-    read: true
-  }
-];
+
 
 const statusColors: Record<string, string> = {
   "Applied": "bg-blue-500/20 text-blue-300 border-blue-500/30",
@@ -217,7 +188,31 @@ function CandidateDashboard() {
     applicationUpdates: true,
   });
   const [editingFilters, setEditingFilters] = useState(false);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [showResumeViewer, setShowResumeViewer] = useState(false);
+  const [currentResumeFile, setCurrentResumeFile] = useState<File | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const notificationRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  // Close notifications when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
+        setShowNotifications(false);
+      }
+    };
+
+    if (showNotifications) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showNotifications]);
 
   const navItems = [
     { id: "dashboard", label: "Dashboard", icon: Home },
@@ -227,9 +222,126 @@ function CandidateDashboard() {
     { id: "saved", label: "Saved Jobs", icon: Bookmark },
     { id: "recommended", label: "Recommended Jobs", icon: Star },
     { id: "resume", label: "Resume", icon: FileText },
-    { id: "notifications", label: "Notifications", icon: Bell },
     { id: "settings", label: "Settings", icon: Settings },
   ];
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      if (!validTypes.includes(file.type)) {
+        alert('Please upload a PDF, DOC, or DOCX file.');
+        return;
+      }
+      // Validate file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File size must be less than 5MB.');
+        return;
+      }
+      setResumeFile(file);
+      alert(`File selected: ${file.name}`);
+      // Here you would typically upload the file to your server/storage
+    }
+  };
+
+  const handleReplaceResume = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      if (!validTypes.includes(file.type)) {
+        alert('Please upload a PDF, DOC, or DOCX file.');
+        return;
+      }
+      // Validate file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File size must be less than 5MB.');
+        return;
+      }
+      setCurrentResumeFile(file);
+      alert(`Resume replaced with: ${file.name}`);
+      // Here you would typically upload the file to your server/storage
+    }
+  };
+
+  const triggerFileInput = () => {
+    document.getElementById('resume-upload-input')?.click();
+  };
+
+  const triggerReplaceInput = () => {
+    document.getElementById('resume-replace-input')?.click();
+  };
+
+  const handleViewResume = () => {
+    setShowResumeViewer(true);
+  };
+
+  const handleDownloadResume = () => {
+    setIsDownloading(true);
+    setDownloadProgress(0);
+
+    // Simulate download progress
+    const progressInterval = setInterval(() => {
+      setDownloadProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(progressInterval);
+          return 100;
+        }
+        return prev + 10;
+      });
+    }, 200);
+
+    // Simulate download completion
+    setTimeout(() => {
+      clearInterval(progressInterval);
+      setDownloadProgress(100);
+      
+      // Create and trigger download of dummy resume
+      const resumeContent = `
+SARAH JOHNSON
+Senior Software Engineer
+sarah.johnson@email.com | +1 (555) 123-4567 | San Francisco, CA
+
+PROFESSIONAL SUMMARY
+Passionate software engineer with 8+ years of experience in building scalable web applications. Expert in React, Node.js, and cloud technologies.
+
+EXPERIENCE
+Senior Software Engineer | Tech Innovations Inc. | 2020 - Present
+- Led development of microservices architecture improving system scalability by 40%
+- Mentored team of 5 junior developers
+- Implemented CI/CD pipelines reducing deployment time by 60%
+
+Software Engineer | Digital Solutions Corp | 2016 - 2020
+- Developed RESTful APIs serving 1M+ daily requests
+- Built responsive web applications using React and TypeScript
+- Optimized database queries improving performance by 35%
+
+EDUCATION
+B.S. Computer Science | Stanford University | 2012 - 2016
+
+SKILLS
+React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
+      `;
+
+      const blob = new Blob([resumeContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentResumeFile ? currentResumeFile.name : 'sarah_johnson_resume.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      // Reset download state after completion
+      setTimeout(() => {
+        setIsDownloading(false);
+        setDownloadProgress(0);
+        alert('Resume downloaded successfully!');
+      }, 500);
+    }, 2000);
+  };
 
   const handleLogout = () => {
     router.navigate({ to: "/login" });
@@ -335,9 +447,78 @@ function CandidateDashboard() {
             Candidate Dashboard
           </p>
           <div className="flex items-center gap-4">
-            <div className="relative">
-              <Bell className="h-5 w-5 text-muted-foreground cursor-pointer hover:text-foreground" />
-              <span className="absolute -top-1 -right-1 h-2 w-2 bg-primary rounded-full" />
+            <div className="relative" ref={notificationRef}>
+              <button 
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="relative"
+              >
+                <Bell className="h-5 w-5 text-muted-foreground cursor-pointer hover:text-foreground" />
+                <span className="absolute -top-1 -right-1 h-2 w-2 bg-primary rounded-full" />
+              </button>
+              
+              {/* Notification Dropdown */}
+              {showNotifications && (
+                <div className="absolute right-0 top-8 w-80 bg-card border border-border rounded-lg shadow-lg z-50">
+                  <div className="p-4 border-b border-border">
+                    <h3 className="font-semibold text-sm">Notifications</h3>
+                  </div>
+                  <div className="max-h-96 overflow-y-auto">
+                    <div className="p-4 border-b border-border hover:bg-secondary cursor-pointer">
+                      <div className="flex items-start gap-3">
+                        <div className="h-8 w-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                          <Briefcase className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">New job match found</p>
+                          <p className="text-xs text-muted-foreground mt-1">Senior Software Engineer at Tech Giants Inc. matches your profile</p>
+                          <p className="text-xs text-muted-foreground mt-2">2 hours ago</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4 border-b border-border hover:bg-secondary cursor-pointer">
+                      <div className="flex items-start gap-3">
+                        <div className="h-8 w-8 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center">
+                          <CheckCircle className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">Application status updated</p>
+                          <p className="text-xs text-muted-foreground mt-1">Your application for Full Stack Developer is now under review</p>
+                          <p className="text-xs text-muted-foreground mt-2">5 hours ago</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4 border-b border-border hover:bg-secondary cursor-pointer">
+                      <div className="flex items-start gap-3">
+                        <div className="h-8 w-8 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center">
+                          <Star className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">New recommendation</p>
+                          <p className="text-xs text-muted-foreground mt-1">Based on your profile, we recommend Lead Developer at Enterprise Solutions</p>
+                          <p className="text-xs text-muted-foreground mt-2">1 day ago</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4 hover:bg-secondary cursor-pointer">
+                      <div className="flex items-start gap-3">
+                        <div className="h-8 w-8 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center">
+                          <Mail className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">New message from recruiter</p>
+                          <p className="text-xs text-muted-foreground mt-1">A recruiter from Startup Hub wants to connect with you</p>
+                          <p className="text-xs text-muted-foreground mt-2">2 days ago</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-3 border-t border-border">
+                    <button className="w-full text-sm text-primary hover:underline text-center">
+                      Mark all as read
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
             <Avatar className="h-8 w-8 cursor-pointer">
               <AvatarImage src={dummyCandidate.profile_photo} alt={dummyCandidate.full_name} />
@@ -480,7 +661,7 @@ function CandidateDashboard() {
                             <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                               <MapPin className="h-3 w-3" />
                               {job.location}
-                              <DollarSign className="h-3 w-3 ml-2" />
+                              <IndianRupee className="h-3 w-3 ml-2" />
                               {job.salary}
                             </div>
                           </div>
@@ -755,7 +936,7 @@ function CandidateDashboard() {
                         />
                       ) : (
                         <p className="mt-1 font-medium flex items-center gap-2">
-                          <DollarSign className="h-4 w-4 text-muted-foreground" />
+                          <IndianRupee className="h-4 w-4 text-muted-foreground" />
                           {editedData?.expected_salary ?? dummyCandidate.expected_salary}
                         </p>
                       )}
@@ -934,10 +1115,10 @@ function CandidateDashboard() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">Any Salary</SelectItem>
-                          <SelectItem value="0-50">$0 - $50k</SelectItem>
-                          <SelectItem value="50-100">$50k - $100k</SelectItem>
-                          <SelectItem value="100-150">$100k - $150k</SelectItem>
-                          <SelectItem value="150+">$150k+</SelectItem>
+                          <SelectItem value="0-50">₹0 - ₹5 Lakhs</SelectItem>
+                          <SelectItem value="50-100">₹5 - ₹10 Lakhs</SelectItem>
+                          <SelectItem value="100-150">₹10 - ₹15 Lakhs</SelectItem>
+                          <SelectItem value="150+">₹15+ Lakhs</SelectItem>
                         </SelectContent>
                       </Select>
                       <Button variant="outline">
@@ -1010,7 +1191,7 @@ function CandidateDashboard() {
                                   {job.location}
                                 </span>
                                 <span className="flex items-center gap-1">
-                                  <DollarSign className="h-3 w-3" />
+                                  <IndianRupee className="h-3 w-3" />
                                   {job.salary}
                                 </span>
                                 <span className="flex items-center gap-1">
@@ -1074,10 +1255,15 @@ function CandidateDashboard() {
                             Applied on {new Date(app.applied_date).toLocaleDateString()}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Badge className={statusColors[app.status]}>{app.status}</Badge>
-                          <Button variant="ghost" size="sm">
-                            <Eye className="h-4 w-4" />
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm">
+                            View
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            Apply
+                          </Button>
+                          <Button variant="outline" size="sm" className="text-red-500 hover:text-red-600">
+                            Remove
                           </Button>
                         </div>
                       </div>
@@ -1117,7 +1303,7 @@ function CandidateDashboard() {
                               {job.location}
                             </span>
                             <span className="flex items-center gap-1">
-                              <DollarSign className="h-3 w-3" />
+                              <IndianRupee className="h-3 w-3" />
                               {job.salary}
                             </span>
                             <span className="flex items-center gap-1">
@@ -1128,13 +1314,12 @@ function CandidateDashboard() {
                         </div>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm">
-                            <Eye className="h-4 w-4 mr-2" />
                             View
                           </Button>
                           <Button size="sm">
                             Apply
                           </Button>
-                          <Button variant="ghost" size="sm" className="text-destructive">
+                          <Button variant="outline" size="sm" className="text-red-500 hover:text-red-600">
                             Remove
                           </Button>
                         </div>
@@ -1181,7 +1366,7 @@ function CandidateDashboard() {
                                   {job.location}
                                 </span>
                                 <span className="flex items-center gap-1">
-                                  <DollarSign className="h-3 w-3" />
+                                  <IndianRupee className="h-3 w-3" />
                                   {job.salary}
                                 </span>
                               </div>
@@ -1199,11 +1384,13 @@ function CandidateDashboard() {
                           </Badge>
                           <div className="flex gap-2">
                             <Button variant="outline" size="sm">
-                              <Bookmark className="h-4 w-4 mr-2" />
-                              Save
+                              View
                             </Button>
                             <Button size="sm">
                               Apply
+                            </Button>
+                            <Button variant="outline" size="sm" className="text-red-500 hover:text-red-600">
+                              Remove
                             </Button>
                           </div>
                         </div>
@@ -1225,7 +1412,7 @@ function CandidateDashboard() {
                   </p>
                   <h1 className="text-3xl font-semibold tracking-tight">Manage Your Resume</h1>
                 </div>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={triggerFileInput}>
                   <Upload className="h-4 w-4 mr-2" />
                   Upload New
                 </Button>
@@ -1238,7 +1425,14 @@ function CandidateDashboard() {
                       <CardTitle>Current Resume</CardTitle>
                       <CardDescription>Your uploaded resume document</CardDescription>
                     </div>
-                    <Button variant="outline" size="sm">
+                    <input
+                      id="resume-replace-input"
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      onChange={handleReplaceResume}
+                      className="hidden"
+                    />
+                    <Button variant="outline" size="sm" onClick={triggerReplaceInput}>
                       <Upload className="h-4 w-4 mr-2" />
                       Replace
                     </Button>
@@ -1247,16 +1441,30 @@ function CandidateDashboard() {
                 <CardContent>
                   <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
                     <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="font-medium">sarah_johnson_resume.pdf</p>
+                    <p className="font-medium">{currentResumeFile ? currentResumeFile.name : "sarah_johnson_resume.pdf"}</p>
                     <p className="text-sm text-muted-foreground mt-1">Uploaded on January 10, 2024</p>
                     <div className="flex justify-center gap-2 mt-4">
-                      <Button variant="outline" size="sm">
-                        <Eye className="h-4 w-4 mr-2" />
+                      <Button variant="outline" size="sm" onClick={handleViewResume}>
                         View
                       </Button>
-                      <Button variant="outline" size="sm">
-                        <Download className="h-4 w-4 mr-2" />
-                        Download
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={handleDownloadResume}
+                        disabled={isDownloading}
+                        className="relative"
+                      >
+                        {isDownloading ? (
+                          <>
+                            <Loader className="h-4 w-4 mr-2 animate-spin" />
+                            Downloading... {downloadProgress}%
+                          </>
+                        ) : (
+                          <>
+                            <Download className="h-4 w-4 mr-2" />
+                            Download
+                          </>
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -1269,74 +1477,30 @@ function CandidateDashboard() {
                   <CardDescription>Upload an updated version of your resume</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors cursor-pointer">
+                  <input
+                    id="resume-upload-input"
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <div 
+                    onClick={triggerFileInput}
+                    className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors cursor-pointer"
+                  >
                     <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                     <p className="font-medium">Drag and drop your resume here</p>
                     <p className="text-sm text-muted-foreground mt-1">or click to browse files</p>
                     <p className="text-xs text-muted-foreground mt-4">Supported formats: PDF, DOC, DOCX (Max 5MB)</p>
                   </div>
+                  {resumeFile && (
+                    <div className="mt-4 p-3 bg-secondary rounded-md">
+                      <p className="text-sm font-medium">Selected file: {resumeFile.name}</p>
+                      <p className="text-xs text-muted-foreground">{(resumeFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
-            </div>
-          )}
-
-          {/* Notifications Tab */}
-          {activeTab === "notifications" && (
-            <div className="space-y-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-2">
-                    Notifications
-                  </p>
-                  <h1 className="text-3xl font-semibold tracking-tight">Recent Activity</h1>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    Mark All as Read
-                  </Button>
-                  <Button variant="outline" size="sm">
-                    Clear All
-                  </Button>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {dummyNotifications.map((notification) => (
-                  <Card key={notification.id} className={`glow-card ${!notification.read ? 'border-primary/50' : ''}`}>
-                    <CardContent className="p-6">
-                      <div className="flex items-start gap-4">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center ${
-                          notification.type === 'application' ? 'bg-blue-500/20 text-blue-400' :
-                          notification.type === 'job' ? 'bg-green-500/20 text-green-400' :
-                          notification.type === 'interview' ? 'bg-purple-500/20 text-purple-400' :
-                          'bg-orange-500/20 text-orange-400'
-                        }`}>
-                          {notification.type === 'application' && <FileText className="h-5 w-5" />}
-                          {notification.type === 'job' && <Star className="h-5 w-5" />}
-                          {notification.type === 'interview' && <Calendar className="h-5 w-5" />}
-                          {notification.type === 'recruiter' && <User className="h-5 w-5" />}
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium">{notification.message}</p>
-                          <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {!notification.read && (
-                            <div className="h-2 w-2 bg-primary rounded-full" />
-                          )}
-                          <Button variant="ghost" size="sm">
-                            <XCircle className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              <Button variant="outline" className="w-full">
-                Mark All as Read
-              </Button>
             </div>
           )}
 
@@ -1493,6 +1657,78 @@ function CandidateDashboard() {
           </div>
         </div>
       </main>
+
+      {/* Resume Viewer Modal */}
+      {showResumeViewer && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-border">
+              <h3 className="text-lg font-semibold">Resume Preview</h3>
+              <button
+                onClick={() => setShowResumeViewer(false)}
+                className="p-2 hover:bg-secondary rounded-md"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-80px)]">
+              <div className="bg-white text-black p-8 rounded-md min-h-[500px]">
+                <div className="max-w-3xl mx-auto">
+                  <h1 className="text-2xl font-bold mb-2">Sarah Johnson</h1>
+                  <p className="text-gray-600 mb-4">Senior Software Engineer</p>
+                  
+                  <div className="mb-6">
+                    <p className="text-sm text-gray-600">📧 sarah.johnson@email.com</p>
+                    <p className="text-sm text-gray-600">📱 +1 (555) 123-4567</p>
+                    <p className="text-sm text-gray-600">📍 San Francisco, CA</p>
+                  </div>
+
+                  <h2 className="text-lg font-semibold mb-3 border-b border-gray-300 pb-2">Professional Summary</h2>
+                  <p className="text-sm text-gray-700 mb-6">
+                    Passionate software engineer with 8+ years of experience in building scalable web applications. Expert in React, Node.js, and cloud technologies. Strong problem-solving skills and a track record of delivering high-quality products.
+                  </p>
+
+                  <h2 className="text-lg font-semibold mb-3 border-b border-gray-300 pb-2">Experience</h2>
+                  <div className="mb-4">
+                    <h3 className="font-semibold">Senior Software Engineer</h3>
+                    <p className="text-sm text-gray-600">Tech Innovations Inc. | 2020 - Present</p>
+                    <ul className="text-sm text-gray-700 mt-2 list-disc pl-5">
+                      <li>Led development of microservices architecture improving system scalability by 40%</li>
+                      <li>Mentored team of 5 junior developers</li>
+                      <li>Implemented CI/CD pipelines reducing deployment time by 60%</li>
+                    </ul>
+                  </div>
+
+                  <div className="mb-4">
+                    <h3 className="font-semibold">Software Engineer</h3>
+                    <p className="text-sm text-gray-600">Digital Solutions Corp | 2016 - 2020</p>
+                    <ul className="text-sm text-gray-700 mt-2 list-disc pl-5">
+                      <li>Developed RESTful APIs serving 1M+ daily requests</li>
+                      <li>Built responsive web applications using React and TypeScript</li>
+                      <li>Optimized database queries improving performance by 35%</li>
+                    </ul>
+                  </div>
+
+                  <h2 className="text-lg font-semibold mb-3 border-b border-gray-300 pb-2">Education</h2>
+                  <div className="mb-4">
+                    <h3 className="font-semibold">B.S. Computer Science</h3>
+                    <p className="text-sm text-gray-600">Stanford University | 2012 - 2016</p>
+                  </div>
+
+                  <h2 className="text-lg font-semibold mb-3 border-b border-gray-300 pb-2">Skills</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {["React", "Node.js", "TypeScript", "Python", "AWS", "Docker", "PostgreSQL", "GraphQL"].map((skill) => (
+                      <span key={skill} className="bg-gray-200 px-3 py-1 rounded-full text-sm">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

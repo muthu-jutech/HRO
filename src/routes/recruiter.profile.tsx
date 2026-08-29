@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
+import { getRecruiterById, updateRecruiter, calculateRecruiterProfileCompletion } from "@/lib/db-helpers";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -99,24 +99,20 @@ function RecruiterProfile() {
 
   const loadProfile = async () => {
     setLoading(true);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    
+    // Get user from localStorage
+    const userStr = localStorage.getItem('user');
+    const user = userStr ? JSON.parse(userStr) : null;
 
     if (!user) {
       navigate({ to: "/login" });
       return;
     }
 
-    const { data, error } = await supabase
-      .from("recruiters")
-      .select("*")
-      .eq("id", user.id)
-      .maybeSingle();
+    // Get recruiter from local database
+    const data = getRecruiterById(user.id);
 
-    if (error) {
-      console.error("Profile fetch error:", error.message);
-    } else if (data) {
+    if (data) {
       setProfile(data);
       // Populate form state
       setBasicInfo({
@@ -177,20 +173,24 @@ function RecruiterProfile() {
           break;
       }
 
-      const { error } = await supabase
-        .from("recruiters")
-        .update(updateData)
-        .eq("id", profile.id);
+      // TODO: Replace with local database update
+      // const { error } = await supabase
+      //   .from("recruiters")
+      //   .update(updateData)
+      //   .eq("id", profile.id);
+      const error = new Error("Local database not implemented");
 
       if (error) throw error;
 
       // Recalculate profile completion
-      const { data: completionData } = await supabase.rpc('calculate_recruiter_profile_completion', { 
-        recruiter_id: profile.id 
-      });
+      // TODO: Replace with local database logic
+      // const { data: completionData } = await supabase.rpc('calculate_recruiter_profile_completion', { 
+      //   recruiter_id: profile.id 
+      // });
+      const completionData = null;
       
       if (completionData) {
-        await supabase.from("recruiters").update({ profile_completion: completionData }).eq("id", profile.id);
+        // await supabase.from("recruiters").update({ profile_completion: completionData }).eq("id", profile.id);
       }
 
       await loadProfile();
@@ -317,7 +317,7 @@ function RecruiterProfile() {
           </Link>
           <nav className="flex items-center gap-6 text-sm">
             <Link to="/recruiter" className="text-muted-foreground hover:text-foreground">Talent Search</Link>
-            <Link to="/recruiter/post-job" className="text-muted-foreground hover:text-foreground">Post a Job</Link>
+            <Link to="/recruiter/post-job" className="text-muted-foreground hover:text-foreground">Create a Job</Link>
             <Link to="/recruiter/profile" className="font-semibold">Profile</Link>
             <Link to="/recruiter" className="text-muted-foreground hover:text-foreground">My Jobs</Link>
             <Avatar className="size-8">

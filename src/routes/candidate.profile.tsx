@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
+import { getCandidateById, updateCandidate, calculateCandidateProfileCompletion } from "@/lib/db-helpers";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -133,20 +133,48 @@ function CandidateProfile() {
 
   const loadProfile = async () => {
     setLoading(true);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    
+    // Get user from localStorage
+    const userStr = localStorage.getItem('user');
+    const user = userStr ? JSON.parse(userStr) : null;
 
     if (!user) {
       navigate({ to: "/login" });
       return;
     }
 
-    const { data, error } = await supabase
-      .from("candidates")
-      .select("*")
-      .eq("id", user.id)
-      .maybeSingle();
+    // Get candidate from local database
+    const data = getCandidateById(user.id);
+
+    if (data) {
+      setProfile(data);
+      // Populate form state
+      setBasicInfo({
+        full_name: data.full_name || "",
+        email: data.email || "",
+        phone: data.phone || "",
+        city: data.city || "",
+        professional_title: data.professional_title || "",
+        total_experience: data.total_experience || "",
+        current_salary: data.current_salary || "",
+        expected_salary: data.expected_salary || "",
+        notice_period: data.notice_period || "",
+        preferred_job_location: data.preferred_job_location || "",
+        job_type: data.job_type || "",
+        work_mode: data.work_mode || "",
+      });
+      setAboutMe(data.about_me || "");
+      setSkills(JSON.parse(data.skills || "[]"));
+      setEducation(JSON.parse(data.education || "[]"));
+      setWorkExperience(JSON.parse(data.work_experience || "[]"));
+      setCertifications(JSON.parse(data.certifications || "[]"));
+      setProjects(JSON.parse(data.projects || "[]"));
+      setCareerPreferences(JSON.parse(data.career_preferences || "{}"));
+      setSocialLinks(JSON.parse(data.social_links || "{}"));
+    }
+
+    setLoading(false);
+  };
 
     if (error) {
       console.error("Profile fetch error:", error.message);
@@ -225,20 +253,25 @@ function CandidateProfile() {
           break;
       }
 
-      const { error } = await supabase
-        .from("candidates")
-        .update(updateData)
-        .eq("id", profile.id);
+      // Convert arrays to JSON strings for storage
+      const dataToStore: Record<string, any> = {};
+      for (const [key, value] of Object.entries(updateData)) {
+        if (Array.isArray(value) || typeof value === 'object') {
+          dataToStore[key] = JSON.stringify(value);
+        } else {
+          dataToStore[key] = value;
+        }
+      }
 
-      if (error) throw error;
+      // Update candidate in local database
+      updateCandidate(profile.id, dataToStore);
 
       // Recalculate profile completion
-      const { data: completionData } = await supabase.rpc('calculate_candidate_profile_completion', { 
-        candidate_id: profile.id 
-      });
+      const updatedProfile = getCandidateById(profile.id);
+      const completionData = calculateCandidateProfileCompletion(updatedProfile);
       
-      if (completionData) {
-        await supabase.from("candidates").update({ profile_completion: completionData }).eq("id", profile.id);
+      if (completionData !== undefined) {
+        updateCandidate(profile.id, { profile_completion: completionData });
       }
 
       await loadProfile();
@@ -1297,7 +1330,7 @@ function CandidateProfile() {
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancel</AlertDialogCancel>
                           <AlertDialogAction onClick={async () => {
-                            await supabase.from("candidates").update({ resume_url: null }).eq("id", profile.id);
+                            updateCandidate(profile.id, { resume_url: null });
                             await loadProfile();
                           }}>
                             Remove Current
@@ -1316,13 +1349,10 @@ function CandidateProfile() {
                         const file = e.target.files?.[0];
                         if (file) {
                           // For now, we'll just store a placeholder URL
-                          // In production, you'd upload to Supabase Storage
-                          const { error } = await supabase.from("candidates").update({
-                            resume_url: `https://placeholder.com/${file.name}`
-                          }).eq("id", profile.id);
-                          if (!error) {
-                            await loadProfile();
-                          }
+                          // TODO: Replace with local file storage
+                          const resumeUrl = `/uploads/${file.name}`;
+                          updateCandidate(profile.id, { resume_url: resumeUrl });
+                          await loadProfile();
                         }
                       }}
                       className="hidden"

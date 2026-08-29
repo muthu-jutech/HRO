@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 
 export function TalentSearchPage() {
   const [candidates, setCandidates] = useState<any[]>([]);
@@ -14,20 +13,24 @@ export function TalentSearchPage() {
   const fetchCandidates = async () => {
     setLoading(true);
 
-    let query = supabase.from("candidates").select("*", { count: "exact" });
+    // TODO: Replace with local database query
+    // let query = supabase.from("candidates").select("*", { count: "exact" });
 
-    // Apply Real-time Search Filters
-    if (searchKeyword.trim() !== "") {
-      query = query.or(
-        `full_name.ilike.%${searchKeyword}%,skills.cs.{${searchKeyword}}`
-      );
-    }
+    // // Apply Real-time Search Filters
+    // if (searchKeyword.trim() !== "") {
+    //   query = query.or(
+    //     `full_name.ilike.%${searchKeyword}%,skills.cs.{${searchKeyword}}`
+    //   );
+    // }
 
-    if (selectedCity.trim() !== "") {
-      query = query.ilike("city", `%${selectedCity}%`);
-    }
+    // if (selectedCity.trim() !== "") {
+    //   query = query.ilike("city", `%${selectedCity}%`);
+    // }
 
-    const { data, count, error } = await query;
+    // const { data, count, error } = await query;
+    const data: any[] = [];
+    const count = 0;
+    const error = new Error("Local database not implemented");
 
     if (!error && data) {
       setCandidates(data);

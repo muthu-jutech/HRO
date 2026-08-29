@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PublicHeader } from "@/components/site/PublicHeader";
-import { supabase } from "@/lib/supabase";
+import { registerEmployer } from "@/lib/auth";
 
 export const Route = createFileRoute("/register/employer")({
   head: () => ({ meta: [{ title: "Join as Employer / Freelancer — TalentGrid" }] }),
@@ -23,19 +23,8 @@ function EmployerRegister() {
     e.preventDefault();
     setLoading(true);
 
-    // 1. Supabase Auth Sign Up
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          user_role: "recruiter",
-          company_name: companyName,
-          full_name: yourName,
-          account_type: accountType,
-        },
-      },
-    });
+    // Use local database registration
+    const { data: authData, error: authError } = await registerEmployer(email, password, companyName);
 
     if (authError) {
       alert("Registration Error: " + authError.message);
@@ -43,32 +32,13 @@ function EmployerRegister() {
       return;
     }
 
-    if (authData.user) {
-      // 2. Insert Recruiter Details into DB with 'pending' status
-      const { error: dbError } = await supabase.from("recruiters").insert([
-        {
-          id: authData.user.id, // Primary Key Foreign Link to auth.users
-          company_name: companyName,
-          status: "pending", // Waiting for Super Admin approval
-          verification_status: "pending",
-          // Initialize with empty arrays for the new fields
-          industries: [],
-          hiring_locations: [],
-          hiring_preferences: {},
-          professional_links: {},
-          profile_completion: 25, // Basic info gives 25% completion
-        },
-      ]);
+    if (authData?.user) {
+      // The registerEmployer function already creates the recruiter profile with pending status
+      // No additional DB insert needed
 
       setLoading(false);
-
-      if (dbError) {
-        console.error("DB Insert Error:", dbError);
-        alert("Account created, but DB sync failed: " + dbError.message);
-      } else {
-        alert("Registration Submitted! Account is pending Super Admin approval.");
-        navigate({ to: "/waiting-approval" });
-      }
+      alert("Registration Submitted! Account is pending Super Admin approval.");
+      navigate({ to: "/waiting-approval" });
     }
   };
 

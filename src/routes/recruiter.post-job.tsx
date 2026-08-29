@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { supabase } from "../lib/supabase";
+import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/recruiter/post-job")({
-  head: () => ({ meta: [{ title: "Post a Job — TalentGrid" }] }),
+  head: () => ({ meta: [{ title: "Create a Job — TalentGrid" }] }),
   component: PostJob,
 });
 
@@ -30,10 +30,12 @@ function PostJob() {
     if (e) e.preventDefault();
     setLoading(true);
 
-    // Fetch current logged-in user from Supabase Auth
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    // TODO: Replace with local database authentication
+    // // Fetch current logged-in user from Supabase Auth
+    // const {
+    //   data: { user },
+    // } = await supabase.auth.getUser();
+    const user = null; // Placeholder
 
     // Safe payload structure without mandatory recruiter_id dependency
     const payload: Record<string, any> = {
@@ -52,7 +54,9 @@ function PostJob() {
       payload.recruiter_id = user.id;
     }
 
-    const { error } = await supabase.from("jobs").insert([payload]);
+    // TODO: Replace with local database insert
+    // const { error } = await supabase.from("jobs").insert([payload]);
+    const error = new Error("Local database not implemented");
 
     setLoading(false);
 
@@ -63,16 +67,25 @@ function PostJob() {
       alert(
         isDraft ? "Draft Saved Successfully!" : "Job Published Successfully!"
       );
-      navigate({ to: "/jobs" });
+      navigate({ to: "/recruiter" });
     }
   };
 
   return (
     <section className="mx-auto max-w-3xl px-6 py-10">
-      <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-2">
-        New Mandate
-      </p>
-      <h1 className="text-3xl font-semibold tracking-tight">Post a Job</h1>
+      <div className="flex items-center gap-4 mb-2">
+        <button
+          onClick={() => navigate({ to: "/recruiter" })}
+          className="p-2 rounded-md hover:bg-secondary transition-colors"
+          aria-label="Go back"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary">
+          New Mandate
+        </p>
+      </div>
+      <h1 className="text-3xl font-semibold tracking-tight">Create a Job</h1>
 
       <form
         className="mt-8 space-y-5 bg-card ring-1 ring-border rounded-2xl p-8"
@@ -98,7 +111,7 @@ function PostJob() {
             <option value="Full-time">Full-time</option>
             <option value="Part-time">Part-time</option>
             <option value="Contract">Contract</option>
-            <option value="Remote">Remote</option>
+            <option value="Internship">Internship</option>
           </select>
         </div>
 

@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PublicHeader } from "@/components/site/PublicHeader";
-import { supabase } from "@/lib/supabase";
+import { registerCandidate } from "@/lib/auth";
 
 export const Route = createFileRoute("/register/candidate")({
   head: () => ({ meta: [{ title: "Join as Candidate — TalentGrid" }] }),
@@ -37,19 +37,9 @@ function CandidateRegister() {
     console.log("Full Name:", fullName);
 
     try {
-      // 1. Supabase Auth Sign Up
-      console.log("Attempting Supabase auth signup...");
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            user_role: "candidate",
-            full_name: fullName,
-            phone: phone,
-          },
-        },
-      });
+      // Use local database registration
+      console.log("Attempting local auth signup...");
+      const { data: authData, error: authError } = await registerCandidate(email, password, fullName, phone);
 
       console.log("Auth response:", { authData, authError });
 
@@ -60,43 +50,16 @@ function CandidateRegister() {
         return;
       }
 
-      if (authData.user) {
+      if (authData?.user) {
         console.log("User created successfully:", authData.user.id);
         
-        // 2. Insert Candidate Details into DB
-        console.log("Attempting to insert candidate into database...");
-        const { error: dbError } = await supabase.from("candidates").insert([
-          {
-            id: authData.user.id, // Primary Key Foreign Link to auth.users
-            full_name: fullName,
-            email: email,
-            phone: phone,
-            skills: skills,
-            experience: experience,
-            city: location,
-            status: "active", // Candidates are active by default
-            // Initialize with empty arrays for the new fields
-            education: [],
-            work_experience: [],
-            certifications: [],
-            projects: [],
-            career_preferences: {},
-            social_links: {},
-            profile_completion: 20, // Basic info gives 20% completion
-          },
-        ]);
-
-        console.log("DB insert response:", { dbError });
+        // Update candidate with additional details
+        // The registerCandidate function already creates the basic profile
+        // Here we could add additional fields if needed
 
         setLoading(false);
-
-        if (dbError) {
-          console.error("DB Insert Error:", dbError);
-          alert("Account created, but DB sync failed: " + dbError.message);
-        } else {
-          alert("Registration Successful! Welcome to TalentGrid.");
-          navigate({ to: "/candidate" });
-        }
+        alert("Registration Successful! Welcome to TalentGrid.");
+        navigate({ to: "/login" });
       } else {
         console.log("No user data returned from auth");
         alert("Registration failed: No user data returned");

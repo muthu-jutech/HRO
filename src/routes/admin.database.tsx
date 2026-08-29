@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/admin/database")({
   head: () => ({ meta: [{ title: "Database Management — Admin" }] }),
@@ -15,10 +14,13 @@ function DatabasePage() {
     const loadRecords = async () => {
       setLoading(true);
 
-      const [candidatesResult, recruitersResult] = await Promise.all([
-        supabase.from("candidates").select("*"),
-        supabase.from("recruiters").select("*"),
-      ]);
+      // TODO: Replace with local database queries
+      // const [candidatesResult, recruitersResult] = await Promise.all([
+      //   supabase.from("candidates").select("*"),
+      //   supabase.from("recruiters").select("*"),
+      // ]);
+      const candidatesResult = { data: [] as any[] };
+      const recruitersResult = { data: [] as any[] };
 
       const rows = [
         ...(candidatesResult.data || []).map((row) => ({

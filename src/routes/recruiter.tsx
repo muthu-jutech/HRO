@@ -1,7 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { X, Search, MapPin, Briefcase, DollarSign, User, Settings, LogOut, Building2, Calendar, Star, Filter, ChevronRight, Plus, Eye, CheckCircle, Clock, Users, ArrowLeft, Mail, Phone, Linkedin, Globe, Award, Shield, TrendingUp, CalendarDays, GraduationCap, Building } from "lucide-react";
+import { X, Search, MapPin, Briefcase, DollarSign, User, Settings, LogOut, Building2, Calendar, Star, Filter, ChevronRight, Plus, CheckCircle, Clock, Users, ArrowLeft, Mail, Phone, Linkedin, Globe, Award, Shield, TrendingUp, CalendarDays, GraduationCap, Building, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 // Modal Component
-function Modal({ isOpen, onClose, children, title }: { isOpen: boolean; onClose: () => void; children: React.ReactNode; title?: string }) {
+function Modal({ isOpen, onClose, children, title, onBack }: { isOpen: boolean; onClose: () => void; children: React.ReactNode; title?: string; onBack?: () => void }) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -44,7 +43,17 @@ function Modal({ isOpen, onClose, children, title }: { isOpen: boolean; onClose:
         </button>
         {title && (
           <div className="sticky top-0 bg-card/95 backdrop-blur border-b border-border px-6 py-4 z-10">
-            <h2 className="text-xl font-semibold">{title}</h2>
+            <div className="flex items-center gap-4">
+              {onBack && (
+                <button
+                  onClick={onBack}
+                  className="p-2 rounded-full hover:bg-secondary transition-colors"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </button>
+              )}
+              <h2 className="text-xl font-semibold">{title}</h2>
+            </div>
           </div>
         )}
         <div className="p-6">
@@ -154,12 +163,13 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
                   </div>
                   <div className="flex flex-col gap-2">
                     <Button size="sm" variant="outline" onClick={() => onViewCandidate(candidate)}>
-                      <Eye className="h-3 w-3 mr-1" />
                       View Profile
                     </Button>
                     <Button size="sm">
-                      <Star className="h-3 w-3 mr-1" />
-                      Shortlist
+                      Apply
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-red-500 hover:text-red-600">
+                      Remove
                     </Button>
                   </div>
                 </div>
@@ -173,7 +183,7 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
 }
 
 // Post Job Popup
-function PostJobPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean; onClose: () => void; editingJob?: any; onBack?: () => void }) {
   const [jobData, setJobData] = useState({
     title: "",
     location: "",
@@ -183,11 +193,111 @@ function PostJobPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
     skills: "",
     description: "",
     workMode: "remote",
-    employmentType: "fulltime"
+    employmentType: "Full-time"
   });
+  const [loading, setLoading] = useState(false);
+
+  // Populate form when editing
+  useEffect(() => {
+    if (editingJob) {
+      setJobData({
+        title: editingJob.title || "",
+        location: editingJob.location || "",
+        experience: editingJob.experience_required || "",
+        salary: editingJob.salary || "",
+        openings: "",
+        skills: editingJob.skills || "",
+        description: editingJob.description || "",
+        workMode: "remote",
+        employmentType: editingJob.type || "Full-time"
+      });
+    } else {
+      // Reset form when creating new job
+      setJobData({
+        title: "",
+        location: "",
+        experience: "",
+        salary: "",
+        openings: "",
+        skills: "",
+        description: "",
+        workMode: "remote",
+        employmentType: "Full-time"
+      });
+    }
+  }, [editingJob, isOpen]);
+
+  const handleSubmit = async () => {
+    if (!jobData.title || !jobData.location) {
+      alert("Please fill in at least the job title and location.");
+      return;
+    }
+
+    setLoading(true);
+
+    // TODO: Replace with local database authentication
+    // // Fetch current logged-in user from Supabase Auth
+    // const {
+    //   data: { user },
+    // } = await supabase.auth.getUser();
+    const user = null; // Placeholder
+
+    // Prepare payload matching the database schema
+    const payload: Record<string, any> = {
+      title: jobData.title,
+      type: jobData.employmentType,
+      location: jobData.location,
+      description: jobData.description || "No description provided",
+      skills: jobData.skills || "",
+      experience_required: jobData.experience || "",
+      salary: jobData.salary || "Negotiable",
+      status: "active",
+    };
+
+    // Include recruiter_id only if a valid authenticated user exists
+    if (user?.id) {
+      payload.recruiter_id = user.id;
+    }
+
+    // TODO: Replace with local database operations
+    let error;
+    if (editingJob) {
+      // Update existing job
+      // const result = await supabase.from("jobs").update(payload).eq("id", editingJob.id);
+      // error = result.error;
+      error = new Error("Local database not implemented");
+    } else {
+      // Create new job
+      // const result = await supabase.from("jobs").insert([payload]);
+      // error = result.error;
+      error = new Error("Local database not implemented");
+    }
+
+    setLoading(false);
+
+    if (error) {
+      console.error("Error saving job:", error);
+      alert("Error: " + error.message);
+    } else {
+      alert(editingJob ? "Job Updated Successfully!" : "Job Created Successfully!");
+      // Reset form
+      setJobData({
+        title: "",
+        location: "",
+        experience: "",
+        salary: "",
+        openings: "",
+        skills: "",
+        description: "",
+        workMode: "remote",
+        employmentType: "Full-time"
+      });
+      onClose();
+    }
+  };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Post a Job">
+    <Modal isOpen={isOpen} onClose={onClose} title={editingJob ? "Edit Job" : "Create a Job"} onBack={onBack}>
       <div className="space-y-6">
         <div className="grid gap-4">
           <div>
@@ -273,66 +383,384 @@ function PostJobPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="fulltime">Full Time</SelectItem>
-                  <SelectItem value="contract">Contract</SelectItem>
-                  <SelectItem value="internship">Internship</SelectItem>
+                  <SelectItem value="Full-time">Full Time</SelectItem>
+                  <SelectItem value="Part-time">Part Time</SelectItem>
+                  <SelectItem value="Contract">Contract</SelectItem>
+                  <SelectItem value="Internship">Internship</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
         </div>
-        <Button className="w-full">
+        <Button className="w-full" onClick={handleSubmit} disabled={loading}>
           <Plus className="h-4 w-4 mr-2" />
-          Create Job Listing
+          {loading ? "Creating..." : "Create Job Listing"}
         </Button>
       </div>
     </Modal>
   );
 }
 
-// My Jobs Popup
-function MyJobsPopup({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const dummyJobs = [
-    { id: 1, title: "Senior Software Engineer", location: "San Francisco, CA", status: "Active", applications: 24 },
-    { id: 2, title: "Product Manager", location: "New York, NY", status: "Active", applications: 18 },
-    { id: 3, title: "DevOps Engineer", location: "Remote", status: "Draft", applications: 0 },
-    { id: 4, title: "Frontend Developer", location: "Austin, TX", status: "Closed", applications: 45 },
+// Candidate Profile Popup for Applicant Report
+function ApplicantProfilePopup({ isOpen, onClose, applicant, onBack }: { isOpen: boolean; onClose: () => void; applicant: any; onBack?: () => void }) {
+  if (!applicant) return null;
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Candidate Profile" onBack={onBack}>
+      <div className="space-y-6">
+        {/* Profile Header */}
+        <div className="flex items-start gap-4">
+          <Avatar className="h-20 w-20">
+            <AvatarFallback className="text-2xl bg-primary text-primary-foreground">
+              {applicant.name.split(' ').map(n => n[0]).join('')}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-1">
+              <h3 className="text-xl font-semibold">{applicant.name}</h3>
+              <Badge className="bg-primary/20 text-primary border-primary/30">{applicant.match}% match</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground mb-2">Senior Software Engineer</p>
+            <div className="flex items-center gap-2">
+              <Badge className={applicant.status === "Shortlisted" ? "bg-green-500/20 text-green-300 border-green-500/30" : "bg-blue-500/20 text-blue-300 border-blue-500/30"}>
+                {applicant.status}
+              </Badge>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact Information */}
+        <div className="grid gap-4">
+          <h4 className="text-sm font-semibold">Contact Information</h4>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase text-muted-foreground">Email</label>
+              <div className="flex items-center gap-2 text-sm">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                {applicant.email}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase text-muted-foreground">Phone</label>
+              <div className="flex items-center gap-2 text-sm">
+                <Phone className="h-4 w-4 text-muted-foreground" />
+                {applicant.phone}
+              </div>
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-mono uppercase text-muted-foreground">Location</label>
+            <div className="flex items-center gap-2 text-sm">
+              <MapPin className="h-4 w-4 text-muted-foreground" />
+              San Francisco, CA
+            </div>
+          </div>
+        </div>
+
+        {/* Professional Summary */}
+        <div className="grid gap-4">
+          <h4 className="text-sm font-semibold">Professional Summary</h4>
+          <p className="text-sm text-muted-foreground">
+            {applicant.name} is a highly skilled software engineer with {applicant.experience} of experience in building scalable web applications. 
+            Expert in full-stack development with a strong focus on React, Node.js, and cloud technologies. Proven track record of delivering high-quality code and leading technical teams.
+          </p>
+        </div>
+
+        {/* Skills */}
+        <div className="grid gap-4">
+          <h4 className="text-sm font-semibold">Technical Skills</h4>
+          <div className="flex flex-wrap gap-2">
+            {applicant.skills.map((skill: string, idx: number) => (
+              <Badge key={idx} variant="secondary" className="text-sm">{skill}</Badge>
+            ))}
+            <Badge variant="secondary" className="text-sm">AWS</Badge>
+            <Badge variant="secondary" className="text-sm">Docker</Badge>
+            <Badge variant="secondary" className="text-sm">PostgreSQL</Badge>
+            <Badge variant="secondary" className="text-sm">GraphQL</Badge>
+          </div>
+        </div>
+
+        {/* Experience */}
+        <div className="grid gap-4">
+          <h4 className="text-sm font-semibold">Work Experience</h4>
+          <div className="space-y-3">
+            <div className="border-l-2 border-primary pl-4">
+              <p className="font-medium text-sm">Senior Software Engineer</p>
+              <p className="text-xs text-muted-foreground">TechCorp Inc. • 2021 - Present</p>
+              <p className="text-xs text-muted-foreground mt-1">Led development of microservices architecture serving 1M+ users</p>
+            </div>
+            <div className="border-l-2 border-border pl-4">
+              <p className="font-medium text-sm">Full Stack Developer</p>
+              <p className="text-xs text-muted-foreground">StartupXYZ • 2018 - 2021</p>
+              <p className="text-xs text-muted-foreground mt-1">Built React-based dashboard and Node.js APIs</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Education */}
+        <div className="grid gap-4">
+          <h4 className="text-sm font-semibold">Education</h4>
+          <div className="border-l-2 border-border pl-4">
+            <p className="font-medium text-sm">B.S. Computer Science</p>
+            <p className="text-xs text-muted-foreground">University of California, Berkeley • 2014 - 2018</p>
+          </div>
+        </div>
+
+        {/* Application Details */}
+        <div className="grid gap-4">
+          <h4 className="text-sm font-semibold">Application Details</h4>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <p className="text-xs text-muted-foreground">Applied Date</p>
+              <p className="font-medium">{applicant.appliedDate}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Experience Level</p>
+              <p className="font-medium">{applicant.experience}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex gap-3 pt-4 border-t border-border">
+          <Button className="flex-1">
+            <Star className="h-4 w-4 mr-2" />
+            Shortlist Candidate
+          </Button>
+          <Button variant="outline" className="flex-1">
+            <Mail className="h-4 w-4 mr-2" />
+            Send Message
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// Applicant Report Popup
+function ApplicantReportPopup({ isOpen, onClose, job, onViewCandidateProfile, onBack }: { isOpen: boolean; onClose: () => void; job: any; onViewCandidateProfile: (applicant: any) => void; onBack?: () => void }) {
+  // Generate dummy applicants based on the job
+  const dummyApplicants = [
+    { id: 1, name: "Sarah Johnson", email: "sarah.j@email.com", phone: "+1 (555) 123-4567", experience: "8 years", skills: ["React", "Node.js", "TypeScript"], status: "Screening", appliedDate: "2024-08-15", match: 92 },
+    { id: 2, name: "Michael Chen", email: "m.chen@email.com", phone: "+1 (555) 234-5678", experience: "5 years", skills: ["Python", "Django", "React"], status: "Shortlisted", appliedDate: "2024-08-14", match: 88 },
+    { id: 3, name: "Emily Davis", email: "emily.d@email.com", phone: "+1 (555) 345-6789", experience: "6 years", skills: ["Agile", "Strategy", "UX"], status: "Interview", appliedDate: "2024-08-13", match: 85 },
+    { id: 4, name: "James Wilson", email: "j.wilson@email.com", phone: "+1 (555) 456-7890", experience: "7 years", skills: ["AWS", "Docker", "Kubernetes"], status: "Screening", appliedDate: "2024-08-12", match: 82 },
+    { id: 5, name: "Lisa Anderson", email: "l.anderson@email.com", phone: "+1 (555) 567-8901", experience: "4 years", skills: ["Java", "Spring", "MySQL"], status: "Applied", appliedDate: "2024-08-11", match: 78 },
   ];
 
   const statusColors: Record<string, string> = {
-    "Active": "bg-green-500/20 text-green-300 border-green-500/30",
-    "Draft": "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
-    "Closed": "bg-red-500/20 text-red-300 border-red-500/30",
+    "Applied": "bg-blue-500/20 text-blue-300 border-blue-500/30",
+    "Screening": "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+    "Shortlisted": "bg-purple-500/20 text-purple-300 border-purple-500/30",
+    "Interview": "bg-orange-500/20 text-orange-300 border-orange-500/30",
+    "Selected": "bg-green-500/20 text-green-300 border-green-500/30",
+    "Rejected": "bg-red-500/20 text-red-300 border-red-500/30",
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="My Jobs">
+    <Modal isOpen={isOpen} onClose={onClose} title={`Applications for ${job?.title || 'Job'}`} onBack={onBack}>
       <div className="space-y-4">
-        {dummyJobs.map((job) => (
-          <Card key={job.id} className="p-4 hover:border-primary/50 transition-colors">
-            <div className="flex items-center justify-between">
-              <div className="flex-1">
-                <h4 className="font-semibold">{job.title}</h4>
-                <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <MapPin className="h-3 w-3" />
-                    {job.location}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Users className="h-3 w-3" />
-                    {job.applications} applications
-                  </span>
+        <div className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg">
+          <div>
+            <p className="text-sm font-medium">{job?.title}</p>
+            <p className="text-xs text-muted-foreground">{job?.location}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-2xl font-bold text-primary">{dummyApplicants.length}</p>
+            <p className="text-xs text-muted-foreground">Total Applicants</p>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          {dummyApplicants.map((applicant) => (
+            <Card key={applicant.id} className="p-4 hover:border-primary/50 transition-colors">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <h4 className="font-semibold">{applicant.name}</h4>
+                    <Badge className={statusColors[applicant.status]}>{applicant.status}</Badge>
+                    <Badge className="bg-primary/20 text-primary border-primary/30">{applicant.match}% match</Badge>
+                  </div>
+                  <div className="flex items-center gap-4 text-xs text-muted-foreground mb-2">
+                    <span className="flex items-center gap-1">
+                      <Mail className="h-3 w-3" />
+                      {applicant.email}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Phone className="h-3 w-3" />
+                      {applicant.phone}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-4 text-xs text-muted-foreground mb-2">
+                    <span className="flex items-center gap-1">
+                      <Briefcase className="h-3 w-3" />
+                      {applicant.experience}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <CalendarDays className="h-3 w-3" />
+                      Applied: {applicant.appliedDate}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {applicant.skills.map((skill, idx) => (
+                      <Badge key={idx} variant="secondary" className="text-xs">{skill}</Badge>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Button size="sm" variant="outline" onClick={() => onViewCandidateProfile(applicant)}>
+                    View Profile
+                  </Button>
+                  <Button size="sm">
+                    Apply
+                  </Button>
+                  <Button size="sm" variant="outline" className="text-red-500 hover:text-red-600">
+                    Remove
+                  </Button>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Badge className={statusColors[job.status]}>{job.status}</Badge>
-                <Button size="sm" variant="outline">
-                  View Applications
-                </Button>
+            </Card>
+          ))}
+        </div>
+
+        <div className="border-t border-border pt-4">
+          <h4 className="text-sm font-semibold mb-3">Application Summary</h4>
+          <div className="grid grid-cols-3 gap-3">
+            <Card className="p-3 text-center bg-blue-500/10 border-blue-500/20">
+              <div className="text-xl font-bold text-blue-400">1</div>
+              <div className="text-xs text-muted-foreground">Applied</div>
+            </Card>
+            <Card className="p-3 text-center bg-yellow-500/10 border-yellow-500/20">
+              <div className="text-xl font-bold text-yellow-400">2</div>
+              <div className="text-xs text-muted-foreground">Screening</div>
+            </Card>
+            <Card className="p-3 text-center bg-purple-500/10 border-purple-500/20">
+              <div className="text-xl font-bold text-purple-400">1</div>
+              <div className="text-xs text-muted-foreground">Shortlisted</div>
+            </Card>
+            <Card className="p-3 text-center bg-orange-500/10 border-orange-500/20">
+              <div className="text-xl font-bold text-orange-400">1</div>
+              <div className="text-xs text-muted-foreground">Interview</div>
+            </Card>
+            <Card className="p-3 text-center bg-green-500/10 border-green-500/20">
+              <div className="text-xl font-bold text-green-400">0</div>
+              <div className="text-xs text-muted-foreground">Selected</div>
+            </Card>
+            <Card className="p-3 text-center bg-red-500/10 border-red-500/20">
+              <div className="text-xl font-bold text-red-400">0</div>
+              <div className="text-xs text-muted-foreground">Rejected</div>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// My Jobs Popup
+function MyJobsPopup({ isOpen, onClose, onViewApplications, onEditJob, onBack }: { isOpen: boolean; onClose: () => void; onViewApplications: (job: any) => void; onEditJob: (job: any) => void; onBack?: () => void }) {
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadJobs = async () => {
+    setLoading(true);
+    // TODO: Replace with local database query
+    // const { data, error } = await supabase.from("jobs").select("*").order("created_at", { ascending: false });
+    const error = new Error("Local database not implemented");
+    const data: any[] = [];
+
+    if (error) {
+      console.error("Jobs fetch error:", error.message);
+      setJobs([]);
+    } else {
+      setJobs(data || []);
+    }
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      loadJobs();
+    }
+  }, [isOpen]);
+
+  const handleDeleteJob = async (jobId: number) => {
+    if (!confirm("Are you sure you want to delete this job?")) {
+      return;
+    }
+
+    // Optimistically remove from UI
+    setJobs(prevJobs => prevJobs.filter(job => job.id !== jobId));
+
+    // TODO: Replace with local database delete
+    // const { error } = await supabase.from("jobs").delete().eq("id", jobId);
+    const error = new Error("Local database not implemented");
+
+    if (error) {
+      console.error("Error deleting job:", error);
+      alert("Error: " + error.message);
+      // Reload jobs if deletion failed
+      loadJobs();
+    } else {
+      alert("Job deleted successfully!");
+    }
+  };
+
+  const statusColors: Record<string, string> = {
+    "active": "bg-green-500/20 text-green-300 border-green-500/30",
+    "draft": "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+    "closed": "bg-red-500/20 text-red-300 border-red-500/30",
+  };
+
+  const formatStatus = (status: string) => {
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="My Jobs" onBack={onBack}>
+      <div className="space-y-4">
+        {loading ? (
+          <p className="text-center text-sm text-muted-foreground">Loading jobs...</p>
+        ) : jobs.length === 0 ? (
+          <p className="text-center text-sm text-muted-foreground">No jobs found. Create your first job!</p>
+        ) : (
+          jobs.map((job) => (
+            <Card key={job.id} className="p-4 hover:border-primary/50 transition-colors">
+              <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <h4 className="font-semibold">{job.title}</h4>
+                  <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="h-3 w-3" />
+                      {job.location}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Users className="h-3 w-3" />
+                      {job.type}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge className={statusColors[job.status] || "bg-gray-500/20 text-gray-300 border-gray-500/30"}>
+                    {formatStatus(job.status)}
+                  </Badge>
+                  <Button size="sm" variant="outline" onClick={() => onViewApplications(job)}>
+                    View Applications
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => onEditJob(job)}>
+                    <Pencil className="h-3 w-3 mr-1" />
+                    Edit
+                  </Button>
+                  <Button size="sm" variant="destructive" onClick={() => handleDeleteJob(job.id)}>
+                    <Trash2 className="h-3 w-3 mr-1" />
+                    Delete
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Card>
-        ))}
+            </Card>
+          ))
+        )}
       </div>
     </Modal>
   );
@@ -1156,6 +1584,11 @@ function RecruiterShell() {
   const [selectedCandidate, setSelectedCandidate] = useState<any>(null);
   const [candidateDetailOpen, setCandidateDetailOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [applicantReportOpen, setApplicantReportOpen] = useState(false);
+  const [selectedApplicant, setSelectedApplicant] = useState<any>(null);
+  const [applicantProfileOpen, setApplicantProfileOpen] = useState(false);
+  const [editingJob, setEditingJob] = useState<any>(null);
 
   const handleTalentSearchClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -1192,6 +1625,22 @@ function RecruiterShell() {
     setCandidateDetailOpen(true);
   };
 
+  const handleViewApplications = (job: any) => {
+    setSelectedJob(job);
+    setApplicantReportOpen(true);
+  };
+
+  const handleViewApplicantProfile = (applicant: any) => {
+    setSelectedApplicant(applicant);
+    setApplicantProfileOpen(true);
+  };
+
+  const handleEditJob = (job: any) => {
+    setEditingJob(job);
+    setPostJobOpen(true);
+    setMyJobsOpen(false); // Close My Jobs popup when opening edit
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
@@ -1213,7 +1662,7 @@ function RecruiterShell() {
               onClick={handlePostJobClick}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              Post a Job
+              Create a Job
             </button>
             <button 
               onClick={handleMyJobsClick}
@@ -1261,7 +1710,7 @@ function RecruiterShell() {
               onClick={handlePostJobClick}
               className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
             >
-              Post a Job
+              Create a Job
             </button>
             <button 
               onClick={handleMyJobsClick}
@@ -1293,14 +1742,27 @@ function RecruiterShell() {
         onClose={() => setTalentSearchOpen(false)} 
         onViewCandidate={handleViewCandidate}
       />
-      <PostJobPopup isOpen={postJobOpen} onClose={() => setPostJobOpen(false)} />
-      <MyJobsPopup isOpen={myJobsOpen} onClose={() => setMyJobsOpen(false)} />
+      <PostJobPopup isOpen={postJobOpen} onClose={() => { setPostJobOpen(false); setEditingJob(null); }} editingJob={editingJob} onBack={() => { setPostJobOpen(false); setEditingJob(null); if (editingJob) setMyJobsOpen(true); }} />
+      <MyJobsPopup isOpen={myJobsOpen} onClose={() => setMyJobsOpen(false)} onViewApplications={handleViewApplications} onEditJob={handleEditJob} onBack={() => setMyJobsOpen(false)} />
+      <ApplicantReportPopup 
+        isOpen={applicantReportOpen} 
+        onClose={() => setApplicantReportOpen(false)} 
+        job={selectedJob}
+        onViewCandidateProfile={handleViewApplicantProfile}
+        onBack={() => setApplicantReportOpen(false)}
+      />
       <PipelinePopup isOpen={pipelineOpen} onClose={() => setPipelineOpen(false)} />
       <RecruiterProfilePopup isOpen={profileOpen} onClose={() => setProfileOpen(false)} />
       <CandidateDetailPopup 
         isOpen={candidateDetailOpen} 
         onClose={() => setCandidateDetailOpen(false)} 
         candidate={selectedCandidate}
+      />
+      <ApplicantProfilePopup 
+        isOpen={applicantProfileOpen} 
+        onClose={() => setApplicantProfileOpen(false)} 
+        applicant={selectedApplicant}
+        onBack={() => setApplicantProfileOpen(false)}
       />
     </div>
   );
@@ -1313,7 +1775,10 @@ function TalentSearch() {
   useEffect(() => {
     const loadCandidates = async () => {
       setLoading(true);
-      const { data, error } = await supabase.from("candidates").select("*").order("created_at", { ascending: false });
+      // TODO: Replace with local database query
+      // const { data, error } = await supabase.from("candidates").select("*").order("created_at", { ascending: false });
+      const error = new Error("Local database not implemented");
+      const data: any[] = [];
 
       if (error) {
         console.error("Candidate fetch error:", error.message);
@@ -1345,7 +1810,7 @@ function TalentSearch() {
       </div>
 
       <div className="mt-8 grid gap-4 md:grid-cols-3">
-        <ActionCard title="Post New Mandate" description="Create a new job listing for your next role." action="Post a Job" href="/recruiter/post-job" />
+        <ActionCard title="Post New Mandate" description="Create a new job listing for your next role." action="Create a Job" href="/recruiter/post-job" />
         <ActionCard title="Search Talent" description="Filter verified candidates by skills, city, and experience." action="Search now" href="/recruiter" />
         <ActionCard title="Review Pipeline" description="Track shortlisted candidates and move them through hiring stages." action="Open pipeline" href="/recruiter" />
       </div>

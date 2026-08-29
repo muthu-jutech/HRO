@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PublicHeader } from "@/components/site/PublicHeader";
 import { loginUser } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
+import { getRecruiterById } from "@/lib/db-helpers";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign In — TalentGrid" }] }),
@@ -21,12 +21,6 @@ function LoginPage() {
     e.preventDefault();
     setLoading(true);
 
-    if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_ANON_KEY) {
-      setLoading(false);
-      alert('Supabase is not configured. Check your .env.local file.');
-      return;
-    }
-
     const { data, error } = await loginUser(email, password);
 
     if (error) {
@@ -35,60 +29,32 @@ function LoginPage() {
       return;
     }
 
-    const user = data.user;
-    const userId = user?.id;
-    const metadataRole = user?.user_metadata?.user_role;
-    const selectedRole = role;
-    const userRole = metadataRole || selectedRole;
-
-    if (!userId) {
+    const user = data?.user;
+    if (!user) {
       setLoading(false);
-      alert('Login succeeded but no user was returned. Please try again.');
+      alert('Login Failed: User not found');
       return;
     }
 
-    if (userRole === 'recruiter') {
-      const { data: recruiter, error: dbError } = await supabase
-        .from('recruiters')
-        .select('status')
-        .eq('id', userId)
-        .maybeSingle();
+    // Store user info in localStorage for session management
+    localStorage.setItem('user', JSON.stringify(user));
 
-      setLoading(false);
-
-      if (dbError) {
-        console.error('Recruiter status fetch error:', dbError);
+    // Check user role and navigate accordingly
+    if (user.user_role === 'recruiter') {
+      const recruiter = getRecruiterById(user.id);
+      if (!recruiter || recruiter.status === 'pending' || recruiter.verification_status === 'pending') {
         navigate({ to: '/waiting-approval' });
+        setLoading(false);
         return;
       }
-
-      if (!recruiter || recruiter.status === 'pending' || recruiter.status === undefined) {
-        navigate({ to: '/waiting-approval' });
-        return;
-      }
-
-      if (recruiter.status === 'approved') {
-        navigate({ to: '/recruiter' });
-        return;
-      }
-
-      if (recruiter.status === 'rejected') {
-        alert('Your recruiter account request has been rejected by Super Admin.');
-        return;
-      }
-
-      navigate({ to: '/waiting-approval' });
-      return;
+      navigate({ to: "/recruiter" });
+    } else if (user.user_role === 'admin') {
+      navigate({ to: "/admin.database" });
+    } else {
+      navigate({ to: "/candidate" });
     }
 
     setLoading(false);
-
-    if (userRole === 'admin') {
-      navigate({ to: '/admin' });
-      return;
-    }
-
-    navigate({ to: '/candidate' });
   }
 
   return (
