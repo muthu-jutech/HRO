@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PublicHeader } from "@/components/site/PublicHeader";
 import { loginUser } from "@/lib/auth";
-import { getRecruiterById } from "@/lib/db-helpers";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign In — TalentGrid" }] }),
@@ -41,7 +41,12 @@ function LoginPage() {
 
     // Check user role and navigate accordingly
     if (user.user_role === 'recruiter') {
-      const recruiter = getRecruiterById(user.id);
+      const { data: recruiter } = await supabase
+        .from('recruiters')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+      
       if (!recruiter || recruiter.status === 'pending' || recruiter.verification_status === 'pending') {
         navigate({ to: '/waiting-approval' });
         setLoading(false);

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { getRecruiterById, updateRecruiter, calculateRecruiterProfileCompletion } from "@/lib/db-helpers";
+import { supabase } from "@/lib/supabase";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -109,10 +109,14 @@ function RecruiterProfile() {
       return;
     }
 
-    // Get recruiter from local database
-    const data = getRecruiterById(user.id);
+    // Get recruiter from Supabase
+    const { data, error } = await supabase
+      .from('recruiters')
+      .select('*')
+      .eq('id', user.id)
+      .single();
 
-    if (data) {
+    if (data && !error) {
       setProfile(data);
       // Populate form state
       setBasicInfo({

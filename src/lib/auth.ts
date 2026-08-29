@@ -1,33 +1,77 @@
-import pool, { getRow } from './db';
-import crypto from 'crypto';
-
-// Helper function to hash passwords
-function hashPassword(password: string): string {
-  return crypto.createHash('sha256').update(password).digest('hex');
-}
-
-// Helper function to generate UUID
-function generateUUID(): string {
-  return crypto.randomUUID();
-}
+import { supabase } from './supabase';
 
 // Login Function
 export async function loginUser(email: string, pass: string) {
   try {
-    const hashedPassword = hashPassword(pass);
-    
-    const user = await getRow(
-      'SELECT * FROM users WHERE email = $1 AND password = $2',
-      [email, hashedPassword]
-    ) as any;
-    
-    if (!user) {
-      return { data: null, error: new Error('Invalid email or password') };
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password: pass,
+    });
+
+    if (error) {
+      return { data: null, error: new Error(error.message) };
     }
-    
-    // Return user data without password
-    const { password, ...userWithoutPassword } = user;
-    return { data: { user: userWithoutPassword }, error: null };
+
+    // Get user role from profiles table
+    const { data: profileData, error: profileError } = await supabase
+      .from('users')
+      .select('user_role, full_name')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError || !profileData) {
+      // Fallback to candidates or recruiters table
+      const { data: candidateData } = await supabase
+        .from('candidates')
+        .select('full_name')
+        .eq('id', data.user.id)
+        .single();
+
+      if (candidateData) {
+        return { 
+          data: { 
+            user: { 
+              ...data.user, 
+              user_role: 'candidate', 
+              full_name: candidateData.full_name 
+            } 
+          }, 
+          error: null 
+        };
+      }
+
+      const { data: recruiterData } = await supabase
+        .from('recruiters')
+        .select('company_name')
+        .eq('id', data.user.id)
+        .single();
+
+      if (recruiterData) {
+        return { 
+          data: { 
+            user: { 
+              ...data.user, 
+              user_role: 'recruiter', 
+              full_name: recruiterData.company_name 
+            } 
+          }, 
+          error: null 
+        };
+      }
+
+      return { data: null, error: new Error('User profile not found') };
+    }
+
+    return { 
+      data: { 
+        user: { 
+          ...data.user, 
+          user_role: profileData.user_role, 
+          full_name: profileData.full_name 
+        } 
+      }, 
+      error: null 
+    };
   } catch (error) {
     console.error('Login error:', error);
     return { data: null, error: error instanceof Error ? error : new Error('Login failed') };
@@ -36,96 +80,104 @@ export async function loginUser(email: string, pass: string) {
 
 // Candidate Register
 export async function registerCandidate(email: string, pass: string, fullName: string, phone?: string) {
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    
-    const hashedPassword = hashPassword(pass);
-    const userId = generateUUID();
-    
-    // Insert user
-    await client.query(
-      `INSERT INTO users (id, email, password, user_role, full_name)
-       VALUES ($1, $2, $3, 'candidate', $4)`,
-      [userId, email, hashedPassword, fullName]
-    );
-    
-    // Insert candidate profile
-    await client.query(
-      `INSERT INTO candidates (id, full_name, email, phone, status, profile_completion)
-       VALUES ($1, $2, $3, $4, 'active', 20)`,
-      [userId, fullName, email, phone || '']
-    );
-    
-    await client.query('COMMIT');
-    
-    const user = { id: userId, email, user_role: 'candidate', full_name: fullName };
-    return { data: { user }, error: null };
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: pass,
+    });
+
+    if (error) {
+      return { data: null, error: new Error(error.message) };
+    }
+
+    if (data.user) {
+      // Create candidate profile
+      const { error: profileError } = await supabase
+        .from('candidates')
+        .insert({
+          id: data.user.id,
+          full_name: fullName,
+          email,
+          phone: phone || '',
+          status: 'active',
+          profile_completion: 20,
+        });
+
+      if (profileError) {
+        return { data: null, error: new Error(profileError.message) };
+      }
+
+      const user = { id: data.user.id, email, user_role: 'candidate', full_name: fullName };
+      return { data: { user }, error: null };
+    }
+
+    return { data: null, error: new Error('Registration failed') };
   } catch (error) {
-    await client.query('ROLLBACK');
     console.error('Candidate registration error:', error);
     return { data: null, error: error instanceof Error ? error : new Error('Registration failed') };
-  } finally {
-    client.release();
   }
 }
 
 // Employer/Recruiter Register
 export async function registerEmployer(email: string, pass: string, companyName: string) {
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    
-    const hashedPassword = hashPassword(pass);
-    const userId = generateUUID();
-    
-    // Insert user
-    await client.query(
-      `INSERT INTO users (id, email, password, user_role, full_name)
-       VALUES ($1, $2, $3, 'recruiter', $4)`,
-      [userId, email, hashedPassword, companyName]
-    );
-    
-    // Insert recruiter profile
-    await client.query(
-      `INSERT INTO recruiters (id, company_name, status, verification_status, profile_completion)
-       VALUES ($1, $2, 'pending', 'pending', 25)`,
-      [userId, companyName]
-    );
-    
-    await client.query('COMMIT');
-    
-    const user = { id: userId, email, user_role: 'recruiter', full_name: companyName };
-    return { data: { user }, error: null };
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: pass,
+    });
+
+    if (error) {
+      return { data: null, error: new Error(error.message) };
+    }
+
+    if (data.user) {
+      // Create recruiter profile
+      const { error: profileError } = await supabase
+        .from('recruiters')
+        .insert({
+          id: data.user.id,
+          company_name: companyName,
+          status: 'pending',
+          verification_status: 'pending',
+          profile_completion: 25,
+        });
+
+      if (profileError) {
+        return { data: null, error: new Error(profileError.message) };
+      }
+
+      const user = { id: data.user.id, email, user_role: 'recruiter', full_name: companyName };
+      return { data: { user }, error: null };
+    }
+
+    return { data: null, error: new Error('Registration failed') };
   } catch (error) {
-    await client.query('ROLLBACK');
     console.error('Employer registration error:', error);
     return { data: null, error: error instanceof Error ? error : new Error('Registration failed') };
-  } finally {
-    client.release();
   }
 }
 
 // Logout
 export async function logoutUser() {
-  // For local database, logout is mainly client-side
-  // We could add session management here if needed
-  return { error: null };
+  try {
+    const { error } = await supabase.auth.signOut();
+    return { error };
+  } catch (error) {
+    console.error('Logout error:', error);
+    return { error: error instanceof Error ? error : new Error('Logout failed') };
+  }
 }
 
 // Get current user (for session management)
 export async function getCurrentUser(userId: string) {
   try {
-    const user = await getRow(
-      'SELECT id, email, user_role, full_name FROM users WHERE id = $1',
-      [userId]
-    ) as any;
+    const { data, error } = await supabase.auth.getUser();
     
-    if (!user) {
+    if (error || !data.user) {
       return { data: null, error: new Error('User not found') };
     }
     
-    return { data: { user }, error: null };
+    return { data: { user: data.user }, error: null };
   } catch (error) {
     console.error('Get user error:', error);
     return { data: null, error: error instanceof Error ? error : new Error('Failed to get user') };

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { getCandidateById, updateCandidate, calculateCandidateProfileCompletion } from "@/lib/db-helpers";
+import { supabase } from "@/lib/supabase";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -139,10 +139,14 @@ function CandidateProfile() {
       return;
     }
 
-    // Get candidate from local database
-    const data = getCandidateById(user.id);
+    // Get candidate from Supabase
+    const { data, error } = await supabase
+      .from('candidates')
+      .select('*')
+      .eq('id', user.id)
+      .single();
 
-    if (data) {
+    if (data && !error) {
       setProfile(data);
       // Populate form state
       setBasicInfo({
@@ -160,13 +164,13 @@ function CandidateProfile() {
         work_mode: data.work_mode || "",
       });
       setAboutMe(data.about_me || "");
-      setSkills(JSON.parse(data.skills || "[]"));
-      setEducation(JSON.parse(data.education || "[]"));
-      setExperience(JSON.parse(data.work_experience || "[]"));
-      setCertifications(JSON.parse(data.certifications || "[]"));
-      setProjects(JSON.parse(data.projects || "[]"));
-      setCareerPreferences(JSON.parse(data.career_preferences || "{}"));
-      setSocialLinks(JSON.parse(data.social_links || "{}"));
+      setSkills(Array.isArray(data.skills) ? data.skills : []);
+      setEducation(Array.isArray(data.education) ? data.education : []);
+      setExperience(Array.isArray(data.work_experience) ? data.work_experience : []);
+      setCertifications(Array.isArray(data.certifications) ? data.certifications : []);
+      setProjects(Array.isArray(data.projects) ? data.projects : []);
+      setCareerPreferences(data.career_preferences || careerPreferences);
+      setSocialLinks(data.social_links || socialLinks);
     }
 
     setLoading(false);
@@ -213,25 +217,14 @@ function CandidateProfile() {
           break;
       }
 
-      // Convert arrays to JSON strings for storage
-      const dataToStore: Record<string, any> = {};
-      for (const [key, value] of Object.entries(updateData)) {
-        if (Array.isArray(value) || typeof value === 'object') {
-          dataToStore[key] = JSON.stringify(value);
-        } else {
-          dataToStore[key] = value;
-        }
-      }
+      // Update candidate in Supabase
+      const { error: updateError } = await supabase
+        .from('candidates')
+        .update(updateData)
+        .eq('id', profile.id);
 
-      // Update candidate in local database
-      updateCandidate(profile.id, dataToStore);
-
-      // Recalculate profile completion
-      const updatedProfile = getCandidateById(profile.id);
-      const completionData = calculateCandidateProfileCompletion(updatedProfile);
-      
-      if (completionData !== undefined) {
-        updateCandidate(profile.id, { profile_completion: completionData });
+      if (updateError) {
+        throw updateError;
       }
 
       await loadProfile();
