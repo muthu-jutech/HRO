@@ -136,8 +136,6 @@ async function initializeDatabase() {
       CREATE INDEX IF NOT EXISTS idx_applications_job ON applications(job_id);
       CREATE INDEX IF NOT EXISTS idx_applications_candidate ON applications(candidate_id);
     `);
-
-    console.log('PostgreSQL database initialized successfully');
   } catch (error) {
     console.error('Database initialization error:', error);
     throw error;
@@ -153,7 +151,8 @@ export async function query(text: string, params?: any[]) {
   try {
     const res = await pool.query(text, params);
     const duration = Date.now() - start;
-    console.log('Executed query', { text, duration, rows: res.rowCount });
+    // Optional: Log query performance in development
+    // console.log('Executed query', { text, duration, rows: res.rowCount });
     return res;
   } catch (error) {
     console.error('Query error:', error);

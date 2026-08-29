@@ -32,27 +32,17 @@ function CandidateRegister() {
     e.preventDefault();
     setLoading(true);
 
-    console.log("Starting candidate registration...");
-    console.log("Email:", email);
-    console.log("Full Name:", fullName);
-
     try {
       // Use local database registration
-      console.log("Attempting local auth signup...");
       const { data: authData, error: authError } = await registerCandidate(email, password, fullName, phone);
 
-      console.log("Auth response:", { authData, authError });
-
       if (authError) {
-        console.error("Auth Error:", authError);
         alert("Registration Error: " + authError.message);
         setLoading(false);
         return;
       }
 
       if (authData?.user) {
-        console.log("User created successfully:", authData.user.id);
-        
         // Update candidate with additional details
         // The registerCandidate function already creates the basic profile
         // Here we could add additional fields if needed
@@ -61,7 +51,6 @@ function CandidateRegister() {
         alert("Registration Successful! Welcome to TalentGrid.");
         navigate({ to: "/login" });
       } else {
-        console.log("No user data returned from auth");
         alert("Registration failed: No user data returned");
         setLoading(false);
       }

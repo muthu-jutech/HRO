@@ -110,7 +110,6 @@ export async function registerEmployer(email: string, pass: string, companyName:
 export async function logoutUser() {
   // For local database, logout is mainly client-side
   // We could add session management here if needed
-  console.log('Logout');
   return { error: null };
 }
 

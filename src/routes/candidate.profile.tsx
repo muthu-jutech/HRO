@@ -90,11 +90,7 @@ function CandidateProfile() {
     email: "",
     phone: "",
     location: "",
-    date_of_birth: "",
-    gender: "",
     professional_title: "",
-    current_job_title: "",
-    current_company: "",
     total_experience: "",
     current_salary: "",
     expected_salary: "",
@@ -153,7 +149,7 @@ function CandidateProfile() {
         full_name: data.full_name || "",
         email: data.email || "",
         phone: data.phone || "",
-        city: data.city || "",
+        location: data.city || "",
         professional_title: data.professional_title || "",
         total_experience: data.total_experience || "",
         current_salary: data.current_salary || "",
@@ -166,47 +162,11 @@ function CandidateProfile() {
       setAboutMe(data.about_me || "");
       setSkills(JSON.parse(data.skills || "[]"));
       setEducation(JSON.parse(data.education || "[]"));
-      setWorkExperience(JSON.parse(data.work_experience || "[]"));
+      setExperience(JSON.parse(data.work_experience || "[]"));
       setCertifications(JSON.parse(data.certifications || "[]"));
       setProjects(JSON.parse(data.projects || "[]"));
       setCareerPreferences(JSON.parse(data.career_preferences || "{}"));
       setSocialLinks(JSON.parse(data.social_links || "{}"));
-    }
-
-    setLoading(false);
-  };
-
-    if (error) {
-      console.error("Profile fetch error:", error.message);
-    } else if (data) {
-      setProfile(data);
-      // Populate form state
-      setBasicInfo({
-        full_name: data.full_name || "",
-        email: data.email || "",
-        phone: data.phone || "",
-        location: data.city || "",
-        date_of_birth: data.date_of_birth || "",
-        gender: data.gender || "",
-        professional_title: data.professional_title || "",
-        current_job_title: data.current_job_title || "",
-        current_company: data.current_company || "",
-        total_experience: data.total_experience || "",
-        current_salary: data.current_salary || "",
-        expected_salary: data.expected_salary || "",
-        notice_period: data.notice_period || "",
-        preferred_job_location: data.preferred_job_location || "",
-        job_type: data.job_type || "",
-        work_mode: data.work_mode || "",
-      });
-      setAboutMe(data.about_me || "");
-      setSkills(Array.isArray(data.skills) ? data.skills : []);
-      setEducation(data.education || []);
-      setExperience(data.work_experience || []);
-      setCertifications(data.certifications || []);
-      setProjects(data.projects || []);
-      setCareerPreferences(data.career_preferences || careerPreferences);
-      setSocialLinks(data.social_links || socialLinks);
     }
 
     setLoading(false);

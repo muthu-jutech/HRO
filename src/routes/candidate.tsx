@@ -354,7 +354,6 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
 
   const handleSave = () => {
     // In a real app, this would save to the database
-    console.log("Saving data:", editedData);
     // Update the dummyCandidate with edited data
     if (editedData) {
       Object.keys(editedData).forEach(key => {
