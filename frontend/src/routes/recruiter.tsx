@@ -2008,6 +2008,7 @@ function RecruiterShell() {
 function TalentSearch() {
   const [candidates, setCandidates] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchInput, setSearchInput] = useState<string>("");
 
   useEffect(() => {
     const loadCandidates = async () => {
@@ -2052,12 +2053,17 @@ function TalentSearch() {
       </div>
 
       <div className="mt-8 grid md:grid-cols-4 gap-3 p-3 bg-card ring-1 ring-border rounded-xl">
-        <input className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none md:col-span-2" placeholder="Keywords / Skills (e.g. Python, Sales)" />
+        <input 
+          className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none md:col-span-2" 
+          placeholder="Keywords / Skills (e.g. Python, Sales)" 
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+        />
         <select className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm text-muted-foreground">
           <option>Any Experience</option><option>1 year</option><option>2 years</option><option>3 years</option><option>4 years</option><option>5 years</option>
         </select>
         <select className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none">
-          <option>Target District</option>
+          <option>District</option>
           <option>Ariyalur</option>
           <option>Chengalpattu</option>
           <option>Chennai</option>
@@ -2097,7 +2103,97 @@ function TalentSearch() {
           <option>Viluppuram</option>
           <option>Virudhunagar</option>
         </select>
-        <button className="md:col-span-4 px-6 py-2.5 bg-primary text-primary-foreground rounded-md text-sm font-semibold">Apply Filters</button>
+        <div className="md:col-span-4 flex gap-3">
+          <button className="flex-1 px-6 py-2.5 bg-primary text-primary-foreground rounded-md text-sm font-semibold">Apply Filters</button>
+          <button className="flex-1 px-6 py-2.5 bg-secondary text-secondary-foreground rounded-md text-sm font-semibold hover:bg-secondary/80 transition-colors">Clear Filters</button>
+        </div>
+      </div>
+
+      {/* Skill Tags */}
+      <div className="mt-4">
+        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Popular Skills</p>
+        <div className="flex flex-wrap gap-2">
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Python` : "Python")}
+          >Python</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Java` : "Java")}
+          >Java</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, AWS` : "AWS")}
+          >AWS</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Cloud Engineer` : "Cloud Engineer")}
+          >Cloud Engineer</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, React` : "React")}
+          >React</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Node.js` : "Node.js")}
+          >Node.js</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, TypeScript` : "TypeScript")}
+          >TypeScript</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, JavaScript` : "JavaScript")}
+          >JavaScript</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Docker` : "Docker")}
+          >Docker</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Kubernetes` : "Kubernetes")}
+          >Kubernetes</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, DevOps` : "DevOps")}
+          >DevOps</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Machine Learning` : "Machine Learning")}
+          >Machine Learning</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Data Science` : "Data Science")}
+          >Data Science</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, SQL` : "SQL")}
+          >SQL</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, PostgreSQL` : "PostgreSQL")}
+          >PostgreSQL</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, MongoDB` : "MongoDB")}
+          >MongoDB</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, GraphQL` : "GraphQL")}
+          >GraphQL</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Linux` : "Linux")}
+          >Linux</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, Git` : "Git")}
+          >Git</button>
+          <button 
+            className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium hover:bg-primary/20 transition-colors"
+            onClick={() => setSearchInput(prev => prev ? `${prev}, CI/CD` : "CI/CD")}
+          >CI/CD</button>
+        </div>
       </div>
 
       <div className="mt-6 bg-card ring-1 ring-border rounded-xl overflow-hidden">

@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AdminShell } from "@/components/site/AdminLayout";
 
 export const Route = createFileRoute("/admin")({
@@ -12,296 +12,12 @@ function AdminRoute() {
   return <AdminShell>{pathname === "/admin" ? <Dashboard /> : <Outlet />}</AdminShell>;
 }
 
-// Dummy recruiter data for demo purposes
-const dummyRecruiters = [
-  { 
-    id: "1", 
-    company_name: "Tech Innovations Inc.", 
-    status: "pending", 
-    created_at: "2024-01-15",
-    contact_name: "John Smith",
-    email: "john.smith@techinnovations.com",
-    phone: "+1 (555) 123-4567",
-    industry: "Technology",
-    company_size: "50-100 employees",
-    website: "www.techinnovations.com",
-    description: "Leading technology company specializing in software development and cloud solutions.",
-    decline_message: null
-  },
-  { 
-    id: "2", 
-    company_name: "Digital Solutions Corp", 
-    status: "pending", 
-    created_at: "2024-01-14",
-    contact_name: "Sarah Johnson",
-    email: "sarah.johnson@digitalsolutions.com",
-    phone: "+1 (555) 234-5678",
-    industry: "Digital Marketing",
-    company_size: "20-50 employees",
-    website: "www.digitalsolutions.com",
-    description: "Full-service digital marketing agency helping businesses grow online.",
-    decline_message: null
-  },
-  { 
-    id: "3", 
-    company_name: "Cloud Systems LLC", 
-    status: "approved", 
-    created_at: "2024-01-13",
-    contact_name: "Michael Brown",
-    email: "michael.brown@cloudsystems.com",
-    phone: "+1 (555) 345-6789",
-    industry: "Cloud Computing",
-    company_size: "100-500 employees",
-    website: "www.cloudsystems.com",
-    description: "Enterprise cloud solutions provider with global presence.",
-    decline_message: null
-  },
-  { 
-    id: "4", 
-    company_name: "Startup Hub Ventures", 
-    status: "pending", 
-    created_at: "2024-01-12",
-    contact_name: "Emily Davis",
-    email: "emily.davis@startuphub.com",
-    phone: "+1 (555) 456-7890",
-    industry: "Venture Capital",
-    company_size: "10-20 employees",
-    website: "www.startuphub.com",
-    description: "Early-stage venture capital firm investing in tech startups.",
-    decline_message: null
-  },
-  { 
-    id: "5", 
-    company_name: "Enterprise Solutions Ltd", 
-    status: "pending", 
-    created_at: "2024-01-11",
-    contact_name: "David Wilson",
-    email: "david.wilson@enterprisesolutions.com",
-    phone: "+1 (555) 567-8901",
-    industry: "Enterprise Software",
-    company_size: "500+ employees",
-    website: "www.enterprisesolutions.com",
-    description: "Large enterprise software company serving Fortune 500 clients.",
-    decline_message: null
-  },
-  { 
-    id: "6", 
-    company_name: "Future Tech Group", 
-    status: "approved", 
-    created_at: "2024-01-10",
-    contact_name: "Lisa Anderson",
-    email: "lisa.anderson@futuretech.com",
-    phone: "+1 (555) 678-9012",
-    industry: "Technology",
-    company_size: "50-100 employees",
-    website: "www.futuretech.com",
-    description: "Innovative technology company focused on AI and machine learning.",
-    decline_message: null
-  },
-  { 
-    id: "7", 
-    company_name: "Global Talent Network", 
-    status: "pending", 
-    created_at: "2024-01-09",
-    contact_name: "Robert Taylor",
-    email: "robert.taylor@globaltalent.com",
-    phone: "+1 (555) 789-0123",
-    industry: "HR Services",
-    company_size: "100-500 employees",
-    website: "www.globaltalent.com",
-    description: "Global HR and talent acquisition services company.",
-    decline_message: null
-  },
-  { 
-    id: "8", 
-    company_name: "Innovation Partners", 
-    status: "pending", 
-    created_at: "2024-01-08",
-    contact_name: "Jennifer Martinez",
-    email: "jennifer.martinez@innovationpartners.com",
-    phone: "+1 (555) 890-1234",
-    industry: "Consulting",
-    company_size: "20-50 employees",
-    website: "www.innovationpartners.com",
-    description: "Business innovation consulting firm helping companies transform.",
-    decline_message: null
-  },
-  { 
-    id: "9", 
-    company_name: "Tech Talent Solutions", 
-    status: "approved", 
-    created_at: "2024-01-07",
-    contact_name: "Christopher Lee",
-    email: "christopher.lee@techtalent.com",
-    phone: "+1 (555) 901-2345",
-    industry: "Staffing",
-    company_size: "50-100 employees",
-    website: "www.techtalent.com",
-    description: "Specialized tech staffing agency connecting talent with opportunities.",
-    decline_message: null
-  },
-  { 
-    id: "10", 
-    company_name: "Career Connect Inc", 
-    status: "pending", 
-    created_at: "2024-01-06",
-    contact_name: "Amanda White",
-    email: "amanda.white@careerconnect.com",
-    phone: "+1 (555) 012-3456",
-    industry: "Career Services",
-    company_size: "20-50 employees",
-    website: "www.careerconnect.com",
-    description: "Career coaching and placement services for professionals.",
-    decline_message: null
-  },
-  { 
-    id: "11", 
-    company_name: "Smart Recruiting Co", 
-    status: "pending", 
-    created_at: "2024-01-05",
-    contact_name: "Daniel Harris",
-    email: "daniel.harris@smartrecruiting.com",
-    phone: "+1 (555) 123-4568",
-    industry: "Recruiting",
-    company_size: "10-20 employees",
-    website: "www.smartrecruiting.com",
-    description: "AI-powered recruiting platform for modern companies.",
-    decline_message: null
-  },
-  { 
-    id: "12", 
-    company_name: "Digital Workforce Pro", 
-    status: "approved", 
-    created_at: "2024-01-04",
-    contact_name: "Michelle Clark",
-    email: "michelle.clark@digitalworkforce.com",
-    phone: "+1 (555) 234-5679",
-    industry: "Remote Work",
-    company_size: "50-100 employees",
-    website: "www.digitalworkforce.com",
-    description: "Remote workforce management and recruitment solutions.",
-    decline_message: null
-  },
-  { 
-    id: "13", 
-    company_name: "Talent Bridge LLC", 
-    status: "pending", 
-    created_at: "2024-01-03",
-    contact_name: "James Lewis",
-    email: "james.lewis@talentbridge.com",
-    phone: "+1 (555) 345-6780",
-    industry: "Staffing",
-    company_size: "20-50 employees",
-    website: "www.talentbridge.com",
-    description: "Bridge between talented professionals and great companies.",
-    decline_message: null
-  },
-  { 
-    id: "14", 
-    company_name: "Hire Smart Solutions", 
-    status: "pending", 
-    created_at: "2024-01-02",
-    contact_name: "Patricia Young",
-    email: "patricia.young@hiresmart.com",
-    phone: "+1 (555) 456-7891",
-    industry: "HR Technology",
-    company_size: "10-20 employees",
-    website: "www.hiresmart.com",
-    description: "Smart hiring technology and recruitment automation tools.",
-    decline_message: null
-  },
-  { 
-    id: "15", 
-    company_name: "Professional Pathways", 
-    status: "approved", 
-    created_at: "2024-01-01",
-    contact_name: "Thomas Hall",
-    email: "thomas.hall@professionalpathways.com",
-    phone: "+1 (555) 567-8902",
-    industry: "Career Development",
-    company_size: "50-100 employees",
-    website: "www.professionalpathways.com",
-    description: "Professional development and career advancement services.",
-    decline_message: null
-  },
-  { 
-    id: "16", 
-    company_name: "Elite Talent Group", 
-    status: "pending", 
-    created_at: "2023-12-31",
-    contact_name: "Linda Allen",
-    email: "linda.allen@elitetalent.com",
-    phone: "+1 (555) 678-9013",
-    industry: "Executive Search",
-    company_size: "20-50 employees",
-    website: "www.elitetalent.com",
-    description: "Executive search and placement for senior positions.",
-    decline_message: null
-  },
-  { 
-    id: "17", 
-    company_name: "Career Catalyst Inc", 
-    status: "pending", 
-    created_at: "2023-12-30",
-    contact_name: "William King",
-    email: "william.king@careercatalyst.com",
-    phone: "+1 (555) 789-0124",
-    industry: "Career Coaching",
-    company_size: "10-20 employees",
-    website: "www.careercatalyst.com",
-    description: "Career catalyst services helping professionals reach their potential.",
-    decline_message: null
-  },
-  { 
-    id: "18", 
-    company_name: "Talent Vision Corp", 
-    status: "approved", 
-    created_at: "2023-12-29",
-    contact_name: "Elizabeth Wright",
-    email: "elizabeth.wright@talentvision.com",
-    phone: "+1 (555) 890-1235",
-    industry: "Talent Management",
-    company_size: "100-500 employees",
-    website: "www.talentvision.com",
-    description: "Comprehensive talent management solutions for enterprises.",
-    decline_message: null
-  },
-  { 
-    id: "19", 
-    company_name: "NextGen Recruitment", 
-    status: "pending", 
-    created_at: "2023-12-28",
-    contact_name: "Mark Scott",
-    email: "mark.scott@nextgenrecruitment.com",
-    phone: "+1 (555) 901-2346",
-    industry: "Recruiting",
-    company_size: "20-50 employees",
-    website: "www.nextgenrecruitment.com",
-    description: "Next-generation recruitment platform using advanced AI.",
-    decline_message: null
-  },
-  { 
-    id: "20", 
-    company_name: "Prime Talent Solutions", 
-    status: "pending", 
-    created_at: "2023-12-27",
-    contact_name: "Susan Green",
-    email: "susan.green@primetalent.com",
-    phone: "+1 (555) 012-3457",
-    industry: "Staffing",
-    company_size: "50-100 employees",
-    website: "www.primetalent.com",
-    description: "Prime talent solutions for companies of all sizes.",
-    decline_message: null
-  },
-];
+
 
 function Dashboard() {
-  const [recruiters, setRecruiters] = useState<any[]>(dummyRecruiters);
-  const [candidateCount, setCandidateCount] = useState<number>(156);
-  const [activeEmployerCount, setActiveEmployerCount] = useState<number>(
-    dummyRecruiters.filter((r) => r.status === "approved").length
-  );
+  const [recruiters, setRecruiters] = useState<any[]>([]);
+  const [candidateCount, setCandidateCount] = useState<number>(0);
+  const [activeEmployerCount, setActiveEmployerCount] = useState<number>(0);
   const [selectedRecruiter, setSelectedRecruiter] = useState<any>(null);
   const [showViewModal, setShowViewModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -309,6 +25,36 @@ function Dashboard() {
   const [declineMessage, setDeclineMessage] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    fetchRecruiters();
+    fetchStats();
+  }, []);
+
+  const fetchRecruiters = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/admin/users');
+      const data = await response.json();
+      setRecruiters(data);
+      setActiveEmployerCount(data.filter((r: any) => r.status === "approved").length);
+    } catch (error) {
+      console.error('Error fetching recruiters:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch('/api/admin/stats');
+      const data = await response.json();
+      setCandidateCount(data.users || 0);
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    }
+  };
 
   const handleViewRecruiter = (recruiter: any) => {
     setSelectedRecruiter(recruiter);
@@ -413,7 +159,7 @@ function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border rounded-xl overflow-hidden ring-1 ring-border mt-8">
         <div className="bg-card p-6">
           <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-            Candidates Enrolled
+            Total Users
           </p>
           <p className="mt-2 text-3xl font-semibold tracking-tight">{candidateCount}</p>
           <p className="mt-2 text-[11px] font-mono text-emerald-500">Live DB Count</p>
@@ -474,11 +220,7 @@ function Dashboard() {
               <option value="declined">Declined</option>
             </select>
             <button
-              onClick={() => {
-                setRecruiters(dummyRecruiters);
-                setActiveEmployerCount(dummyRecruiters.filter((r) => r.status === "approved").length);
-                setCandidateCount(156);
-              }}
+              onClick={fetchRecruiters}
               className="text-xs font-mono px-3 py-1.5 ring-1 ring-border rounded hover:bg-secondary transition-colors"
             >
               Refresh
@@ -487,66 +229,76 @@ function Dashboard() {
         </div>
 
         <div className="divide-y divide-border">
-          {recruiters
-            .filter(r => 
-              (statusFilter === "all" || r.status === statusFilter) &&
-              (searchQuery === "" || 
-                r.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                r.contact_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                r.email.toLowerCase().includes(searchQuery.toLowerCase()))
-            )
-            .map((r) => (
-            <div key={r.id} className="py-4 flex items-center justify-between">
-              <div>
-                <p className="font-medium text-sm">
-                  {r.company_name || "Company Name Not Set"}
-                </p>
-                <p className="text-xs font-mono text-muted-foreground">User ID: {r.id}</p>
-                <p className="text-xs mt-1">
-                  Status:{" "}
-                  <span
-                    className={
-                      "font-mono font-semibold uppercase text-[10px] px-2 py-0.5 rounded " +
-                      getStatusColor(r.status)
-                    }
-                  >
-                    {r.status || "pending"}
-                  </span>
-                </p>
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleViewRecruiter(r)}
-                  className="px-3 py-1.5 border border-border rounded-md text-xs font-medium hover:bg-secondary transition-colors"
-                >
-                  View
-                </button>
-                <button
-                  onClick={() => handleEditRecruiter(r)}
-                  className="px-3 py-1.5 border border-border rounded-md text-xs font-medium hover:bg-secondary transition-colors"
-                >
-                  Edit
-                </button>
-                {r.status === "pending" && (
-                  <>
-                    <button
-                      onClick={() => handleApproveRecruiter(r.id)}
-                      className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-medium rounded-md hover:bg-emerald-700 transition-colors"
-                    >
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => handleDeclineRecruiter(r.id)}
-                      className="px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-md hover:bg-red-700 transition-colors"
-                    >
-                      Decline
-                    </button>
-                  </>
-                )}
-              </div>
+          {loading ? (
+            <div className="py-8 text-center text-muted-foreground text-sm">
+              Loading recruiters...
             </div>
-          ))}
+          ) : recruiters.length === 0 ? (
+            <div className="py-8 text-center text-muted-foreground text-sm">
+              No recruiters found
+            </div>
+          ) : (
+            recruiters
+              .filter(r => 
+                (statusFilter === "all" || r.status === statusFilter) &&
+                (searchQuery === "" || 
+                  r.company_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                  r.contact_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                  r.email?.toLowerCase().includes(searchQuery.toLowerCase()))
+              )
+              .map((r) => (
+              <div key={r.id} className="py-4 flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-sm">
+                    {r.company_name || "Company Name Not Set"}
+                  </p>
+                  <p className="text-xs font-mono text-muted-foreground">User ID: {r.id}</p>
+                  <p className="text-xs mt-1">
+                    Status:{" "}
+                    <span
+                      className={
+                        "font-mono font-semibold uppercase text-[10px] px-2 py-0.5 rounded " +
+                        getStatusColor(r.status)
+                      }
+                    >
+                      {r.status || "pending"}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleViewRecruiter(r)}
+                    className="px-3 py-1.5 border border-border rounded-md text-xs font-medium hover:bg-secondary transition-colors"
+                  >
+                    View
+                  </button>
+                  <button
+                    onClick={() => handleEditRecruiter(r)}
+                    className="px-3 py-1.5 border border-border rounded-md text-xs font-medium hover:bg-secondary transition-colors"
+                  >
+                    Edit
+                  </button>
+                  {r.status === "pending" && (
+                    <>
+                      <button
+                        onClick={() => handleApproveRecruiter(r.id)}
+                        className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-medium rounded-md hover:bg-emerald-700 transition-colors"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        onClick={() => handleDeclineRecruiter(r.id)}
+                        className="px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-md hover:bg-red-700 transition-colors"
+                      >
+                        Decline
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
