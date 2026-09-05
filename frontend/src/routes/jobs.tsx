@@ -24,17 +24,19 @@ function JobsPage() {
 
   useEffect(() => {
     async function fetchJobs() {
-      // TODO: Replace with local database query
-      // const { data, error } = await supabase.from("jobs").select("*");
-      const error = new Error("Local database not implemented");
-      const data: any[] = [];
-
-      if (error) {
-        console.error("Error fetching jobs:", error.message);
-      } else {
-        setJobs(data || []);
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch('http://localhost:3000/jobs', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        const data = await response.json();
+        setJobs(Array.isArray(data) ? data : []);
+      } catch (err: any) {
+        console.error("Error fetching jobs:", err.message);
+        setJobs([]);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
 
     fetchJobs();

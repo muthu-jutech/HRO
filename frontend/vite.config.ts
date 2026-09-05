@@ -16,6 +16,51 @@ export default defineConfig({
     server: {
       port: 8080,
       strictPort: true,
+      proxy: {
+        '/auth': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+        '/email': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+        '/recruiters': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+        '/candidates': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+        '/jobs': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+        '/applications': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+        '/credits': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+        '/users': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+      },
+    },
+    build: {
+      rollupOptions: {
+        onwarn(warning, warn) {
+          // Suppress this specific warning about dynamic imports
+          if (warning.code === 'MODULE_NOT_DIRECT_DEPENDENCY') {
+            return;
+          }
+          warn(warning);
+        },
+      },
     },
   },
 });

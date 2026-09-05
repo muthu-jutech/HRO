@@ -1,12 +1,13 @@
 {
   "name": "hro-project",
   "version": "1.0.0",
-  "description": "HRO Project - Monorepo with separated frontend and backend",
+  "description": "HRO Project - Recruitment Platform with 3-tier architecture",
   "private": true,
   "scripts": {
     "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
     "dev:frontend": "cd frontend && npm run dev",
     "dev:backend": "cd backend && npm run dev",
+    "setup:database": "cd database && npm install && node setup.js",
     "build": "npm run build:frontend && npm run build:backend",
     "build:frontend": "cd frontend && npm run build",
     "build:backend": "echo \"Backend build skipped (Express.js)\"",
@@ -14,7 +15,7 @@
     "start:frontend": "cd frontend && npm run preview",
     "start:backend": "cd backend && npm start"
   },
-  "keywords": ["hro", "monorepo", "recruitment"],
+  "keywords": ["hro", "recruitment", "3-tier-architecture", "postgresql"],
   "author": "",
   "license": "ISC",
   "devDependencies": {

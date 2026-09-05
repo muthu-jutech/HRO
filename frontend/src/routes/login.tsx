@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PublicHeader } from "@/components/site/PublicHeader";
 import { loginUser } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign In — TalentGrid" }] }),
@@ -25,7 +24,12 @@ function LoginPage() {
 
     if (error) {
       setLoading(false);
-      alert('Login Failed: ' + error.message);
+      // Handle specific recruiter approval error
+      if (error.message.includes('not approved')) {
+        alert('Your recruiter account is not yet approved by the admin. Please wait for approval.');
+      } else {
+        alert('Login Failed: ' + error.message);
+      }
       return;
     }
 
@@ -36,25 +40,18 @@ function LoginPage() {
       return;
     }
 
+    // Debug: Log the user role
+    console.log('User data:', user);
+    console.log('User role:', user.role);
+
     // Store user info in localStorage for session management
     localStorage.setItem('user', JSON.stringify(user));
 
     // Check user role and navigate accordingly
-    if (user.user_role === 'recruiter') {
-      const { data: recruiter } = await supabase
-        .from('recruiters')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-      
-      if (!recruiter || recruiter.status === 'pending' || recruiter.verification_status === 'pending') {
-        navigate({ to: '/waiting-approval' });
-        setLoading(false);
-        return;
-      }
+    if (user.role === 'recruiter') {
       navigate({ to: "/recruiter" });
-    } else if (user.user_role === 'admin') {
-      navigate({ to: "/admin/database" });
+    } else if (user.role === 'admin') {
+      navigate({ to: "/admin" });
     } else {
       navigate({ to: "/candidate" });
     }

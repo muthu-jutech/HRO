@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CandidateRouteImport } from './routes/candidate'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PublicJobsRouteImport } from './routes/public-jobs'
 import { Route as RecruiterRouteImport } from './routes/recruiter'
 import { Route as WaitingApprovalRouteImport } from './routes/waiting-approval'
 import { Route as AdminAdsRouteImport } from './routes/admin.ads'
@@ -48,6 +49,11 @@ const JobsRoute = JobsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicJobsRoute = PublicJobsRouteImport.update({
+  id: '/public-jobs',
+  path: '/public-jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecruiterRoute = RecruiterRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/candidate': typeof CandidateRouteWithChildren
   '/jobs': typeof JobsRoute
   '/login': typeof LoginRoute
+  '/public-jobs': typeof PublicJobsRoute
   '/recruiter': typeof RecruiterRouteWithChildren
   '/waiting-approval': typeof WaitingApprovalRoute
   '/admin/ads': typeof AdminAdsRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/candidate': typeof CandidateRouteWithChildren
   '/jobs': typeof JobsRoute
   '/login': typeof LoginRoute
+  '/public-jobs': typeof PublicJobsRoute
   '/recruiter': typeof RecruiterRouteWithChildren
   '/waiting-approval': typeof WaitingApprovalRoute
   '/admin/ads': typeof AdminAdsRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/candidate': typeof CandidateRouteWithChildren
   '/jobs': typeof JobsRoute
   '/login': typeof LoginRoute
+  '/public-jobs': typeof PublicJobsRoute
   '/recruiter': typeof RecruiterRouteWithChildren
   '/waiting-approval': typeof WaitingApprovalRoute
   '/admin/ads': typeof AdminAdsRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/candidate'
     | '/jobs'
     | '/login'
+    | '/public-jobs'
     | '/recruiter'
     | '/waiting-approval'
     | '/admin/ads'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/candidate'
     | '/jobs'
     | '/login'
+    | '/public-jobs'
     | '/recruiter'
     | '/waiting-approval'
     | '/admin/ads'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/candidate'
     | '/jobs'
     | '/login'
+    | '/public-jobs'
     | '/recruiter'
     | '/waiting-approval'
     | '/admin/ads'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   CandidateRoute: typeof CandidateRouteWithChildren
   JobsRoute: typeof JobsRoute
   LoginRoute: typeof LoginRoute
+  PublicJobsRoute: typeof PublicJobsRoute
   RecruiterRoute: typeof RecruiterRouteWithChildren
   WaitingApprovalRoute: typeof WaitingApprovalRoute
   RegisterCandidateRoute: typeof RegisterCandidateRoute
@@ -254,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/public-jobs': {
+      id: '/public-jobs'
+      path: '/public-jobs'
+      fullPath: '/public-jobs'
+      preLoaderRoute: typeof PublicJobsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recruiter': {
@@ -375,6 +395,7 @@ const rootRouteChildren: RootRouteChildren = {
   CandidateRoute: CandidateRouteWithChildren,
   JobsRoute: JobsRoute,
   LoginRoute: LoginRoute,
+  PublicJobsRoute: PublicJobsRoute,
   RecruiterRoute: RecruiterRouteWithChildren,
   WaitingApprovalRoute: WaitingApprovalRoute,
   RegisterCandidateRoute: RegisterCandidateRoute,

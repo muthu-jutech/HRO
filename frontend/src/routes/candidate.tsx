@@ -20,8 +20,21 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/candidate")({
+  beforeLoad: async () => {
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+      window.location.href = '/login';
+      return;
+    }
+    const user = JSON.parse(userStr);
+    if (user.role !== 'candidate') {
+      window.location.href = '/login';
+      return;
+    }
+  },
   head: () => ({ meta: [{ title: "Candidate Dashboard — TalentGrid" }] }),
   component: CandidateDashboard,
+  ssr: false, // Disable SSR for candidate route
 });
 
 // Dummy data

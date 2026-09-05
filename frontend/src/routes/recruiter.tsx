@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { CreditBalance } from "@/components/ui/credit-balance";
+import { CreditPurchaseDialog } from "@/components/ui/credit-purchase-dialog";
+import { CreditHistory } from "@/components/ui/credit-history";
 
 // Modal Component
 function Modal({ isOpen, onClose, children, title, onBack }: { isOpen: boolean; onClose: () => void; children: React.ReactNode; title?: string; onBack?: () => void }) {
@@ -1824,8 +1827,21 @@ function CandidateDetailPopup({ isOpen, onClose, candidate }: { isOpen: boolean;
 }
 
 export const Route = createFileRoute("/recruiter")({
+  beforeLoad: async () => {
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+      window.location.href = '/login';
+      return;
+    }
+    const user = JSON.parse(userStr);
+    if (user.role !== 'recruiter') {
+      window.location.href = '/login';
+      return;
+    }
+  },
   head: () => ({ meta: [{ title: "Recruiter Console — TalentGrid" }] }),
   component: RecruiterShell,
+  ssr: false, // Disable SSR for recruiter route
 });
 
 function RecruiterShell() {
@@ -1845,6 +1861,9 @@ function RecruiterShell() {
   const [selectedApplicant, setSelectedApplicant] = useState<any>(null);
   const [applicantProfileOpen, setApplicantProfileOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<any>(null);
+  const [creditBalance, setCreditBalance] = useState(30);
+  const [showCreditPurchase, setShowCreditPurchase] = useState(false);
+  const [showCreditHistory, setShowCreditHistory] = useState(false);
 
   const handleTalentSearchClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -1891,6 +1910,15 @@ function RecruiterShell() {
     setMyJobsOpen(false); // Close My Jobs popup when opening edit
   };
 
+  const handlePurchaseCredits = async (creditPackage: any) => {
+    // Mock credit purchase / API call placeholder
+    const amount = typeof creditPackage === 'number' ? creditPackage : (creditPackage?.credits || 10);
+    const bonus = typeof creditPackage === 'object' ? (creditPackage?.bonus || 0) : 0;
+    const newBalance = creditBalance + amount + bonus;
+    setCreditBalance(newBalance);
+    setShowCreditPurchase(false);
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
@@ -1902,30 +1930,36 @@ function RecruiterShell() {
           
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-6 text-sm">
-            <button 
+            <button
               onClick={handleTalentSearchClick}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Talent Search
             </button>
-            <button 
+            <button
               onClick={handlePostJobClick}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Create a Job
             </button>
-            <button 
+            <button
               onClick={handleMyJobsClick}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               My Jobs
             </button>
-            <button 
-              onClick={handleProfileClick}
-              className="size-8 rounded-full bg-secondary grid place-items-center text-xs font-semibold hover:bg-secondary/80 transition-colors"
-            >
-              AC
-            </button>
+            <div className="flex items-center gap-3 pl-4 border-l border-border">
+              <div className="text-right">
+                <p className="text-[10px] font-mono uppercase text-muted-foreground">Credits</p>
+                <p className="font-semibold text-primary">{creditBalance}</p>
+              </div>
+              <button
+                onClick={handleProfileClick}
+                className="size-8 rounded-full bg-secondary grid place-items-center text-xs font-semibold hover:bg-secondary/80 transition-colors"
+              >
+                AC
+              </button>
+            </div>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -1944,25 +1978,29 @@ function RecruiterShell() {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-card p-4 space-y-2">
-            <button 
+            <button
               onClick={handleTalentSearchClick}
               className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
             >
               Talent Search
             </button>
-            <button 
+            <button
               onClick={handlePostJobClick}
               className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
             >
               Create a Job
             </button>
-            <button 
+            <button
               onClick={handleMyJobsClick}
               className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
             >
               My Jobs
             </button>
-            <button 
+            <div className="flex items-center justify-between px-4 py-3 bg-muted/50 rounded-md">
+              <span className="text-sm text-muted-foreground">Credits</span>
+              <span className="font-semibold text-primary">{creditBalance}</span>
+            </div>
+            <button
               onClick={handleProfileClick}
               className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
             >
@@ -2001,6 +2039,17 @@ function RecruiterShell() {
         applicant={selectedApplicant}
         onBack={() => setApplicantProfileOpen(false)}
       />
+      
+      {/* Credit System Dialogs */}
+      <CreditPurchaseDialog
+        isOpen={showCreditPurchase}
+        onClose={() => setShowCreditPurchase(false)}
+        onPurchase={handlePurchaseCredits}
+      />
+      <CreditHistory
+        isOpen={showCreditHistory}
+        onClose={() => setShowCreditHistory(false)}
+      />
     </div>
   );
 }
@@ -2008,27 +2057,38 @@ function RecruiterShell() {
 function TalentSearch() {
   const [candidates, setCandidates] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [creditBalance, setCreditBalance] = useState(30);
+  const [showCreditHistory, setShowCreditHistory] = useState(false);
+  const [showCreditPurchase, setShowCreditPurchase] = useState(false);
 
   useEffect(() => {
     const loadCandidates = async () => {
       setLoading(true);
-      // TODO: Replace with local database query
-      // const { data, error } = await supabase.from("candidates").select("*").order("created_at", { ascending: false });
-      const error = new Error("Local database not implemented");
-      const data: any[] = [];
-
-      if (error) {
-        console.error("Candidate fetch error:", error.message);
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch('http://localhost:3000/candidates', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        const data = await response.json();
+        setCandidates(Array.isArray(data) ? data : []);
+      } catch (err: any) {
+        console.error("Candidate fetch error:", err.message);
         setCandidates([]);
-      } else {
-        setCandidates(data || []);
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     };
 
     loadCandidates();
   }, []);
+
+  const handlePurchaseCredits = (creditPackage: any) => {
+    // Mock credit purchase
+    const newBalance = creditBalance + creditPackage.credits + (creditPackage.bonus || 0);
+    setCreditBalance(newBalance);
+    setShowCreditPurchase(false);
+    alert(`Successfully purchased ${creditPackage.credits + (creditPackage.bonus || 0)} credits!`);
+  };
 
   const maskEmail = (email?: string) => {
     if (!email) return "n/a";
@@ -2046,9 +2106,14 @@ function TalentSearch() {
         <div className="text-xs text-muted-foreground font-mono">{candidates.length} candidates indexed</div>
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <ActionCard title="Post New Mandate" description="Create a new job listing for your next role." action="Create a Job" href="/recruiter/post-job" />
         <ActionCard title="Search Talent" description="Filter verified candidates by skills, city, and experience." action="Search now" href="/recruiter" />
+        <CreditBalance 
+          balance={creditBalance}
+          onPurchaseCredits={() => setShowCreditPurchase(true)}
+          onViewHistory={() => setShowCreditHistory(true)}
+        />
       </div>
 
       <div className="mt-8 grid md:grid-cols-4 gap-3 p-3 bg-card ring-1 ring-border rounded-xl">
@@ -2145,7 +2210,20 @@ function TalentSearch() {
                   <td className="px-6 py-4 font-mono text-xs text-muted-foreground">{maskEmail(c.email)}</td>
                   <td className="px-6 py-4 font-mono">{c.views || 0}</td>
                   <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
-                    <button className="px-3 py-1.5 bg-primary text-primary-foreground rounded text-[11px] font-semibold">Unlock</button>
+                    <button 
+                      className="px-3 py-1.5 bg-primary text-primary-foreground rounded text-[11px] font-semibold"
+                      onClick={() => {
+                        if (creditBalance >= 1) {
+                          setCreditBalance(creditBalance - 1);
+                          alert('Resume unlocked! 1 credit deducted.');
+                        } else {
+                          alert('Insufficient credits. Please purchase more credits.');
+                          setShowCreditPurchase(true);
+                        }
+                      }}
+                    >
+                      Unlock (1 Credit)
+                    </button>
                     <button className="px-3 py-1.5 ring-1 ring-border rounded text-[11px] font-semibold">Download CV</button>
                   </td>
                 </tr>
