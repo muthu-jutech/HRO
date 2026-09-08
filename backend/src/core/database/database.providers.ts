@@ -54,8 +54,9 @@ export const databaseProviders = [
       initializeModels(sequelize);
       console.log('Database models initialized successfully.');
       
-      await sequelize.sync({ alter: true });
-      console.log('Database schema synchronized successfully with { alter: true }.');
+      // Disabled sync to avoid constraint conflicts
+      // await sequelize.sync({ alter: true });
+      // console.log('Database schema synchronized successfully with { alter: true }.');
 
       return sequelize;
     },

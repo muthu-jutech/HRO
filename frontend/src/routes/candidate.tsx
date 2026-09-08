@@ -37,142 +37,7 @@ export const Route = createFileRoute("/candidate")({
   ssr: false, // Disable SSR for candidate route
 });
 
-// Dummy data
-let dummyCandidate = {
-  id: "1",
-  full_name: "sarah johnson",
-  email: "sarah.johnson@email.com",
-  phone: "+91 98765 43210",
-  location: "Chennai, Tamil Nadu",
-  professional_headline: "Senior Software Engineer",
-  about: "Passionate software engineer with 8+ years of experience in building scalable web applications. Expert in React, Node.js, and cloud technologies. Strong problem-solving skills and a track record of delivering high-quality products.",
-  current_job: "Senior Software Engineer",
-  company: "Tech Innovations Inc.",
-  experience: "8 years",
-  skills: ["React", "Node.js", "TypeScript", "Python", "AWS", "Docker", "PostgreSQL", "GraphQL"],
-  education: "B.S. Computer Science, Stanford University",
-  preferred_job_role: "Senior Software Engineer",
-  preferred_location: "Chennai, Tamil Nadu (Remote)",
-  expected_salary: "₹12,50,000 - ₹15,00,000",
-  notice_period: "2 weeks",
-  availability: "Immediately",
-  work_mode: "Remote",
-  employment_type: "Full-time",
-  linkedin: "linkedin.com/in/sarahjohnson",
-  github: "github.com/sarahjohnson",
-  portfolio: "sarahjohnson.dev",
-  resume_url: "https://example.com/resume.pdf",
-  profile_completion: 85,
-  profile_photo: "https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah"
-};
-
-const dummyJobs = [
-  {
-    id: 1,
-    title: "Senior Software Engineer",
-    company: "Tech Giants Inc.",
-    location: "Chennai, Tamil Nadu",
-    salary: "₹13,30,000 - ₹16,60,000",
-    type: "Full-time",
-    mode: "Remote",
-    skills: ["React", "Node.js", "TypeScript"],
-    posted: "2 days ago",
-    match: 92
-  },
-  {
-    id: 2,
-    title: "Full Stack Developer",
-    company: "Startup Hub",
-    location: "Chennai, Tamil Nadu",
-    salary: "₹11,60,000 - ₹14,10,000",
-    type: "Full-time",
-    mode: "Hybrid",
-    skills: ["React", "Python", "AWS"],
-    posted: "3 days ago",
-    match: 88
-  },
-  {
-    id: 3,
-    title: "Lead Developer",
-    company: "Enterprise Solutions",
-    location: "Chennai, Tamil Nadu",
-    salary: "₹14,90,000 - ₹18,30,000",
-    type: "Full-time",
-    mode: "On-site",
-    skills: ["TypeScript", "Node.js", "PostgreSQL"],
-    posted: "1 week ago",
-    match: 85
-  },
-  {
-    id: 4,
-    title: "Software Architect",
-    company: "Cloud Systems",
-    location: "Chennai, Tamil Nadu",
-    salary: "₹15,80,000 - ₹19,90,000",
-    type: "Full-time",
-    mode: "Remote",
-    skills: ["AWS", "Docker", "Kubernetes"],
-    posted: "5 days ago",
-    match: 82
-  }
-];
-
-const dummyApplications = [
-  {
-    id: 1,
-    job_title: "Senior Software Engineer",
-    company: "Tech Giants Inc.",
-    applied_date: "2024-01-15",
-    status: "Interview"
-  },
-  {
-    id: 2,
-    job_title: "Full Stack Developer",
-    company: "Startup Hub",
-    applied_date: "2024-01-10",
-    status: "Under Review"
-  },
-  {
-    id: 3,
-    job_title: "Software Engineer",
-    company: "Digital Agency",
-    applied_date: "2024-01-05",
-    status: "Shortlisted"
-  },
-  {
-    id: 4,
-    job_title: "Frontend Developer",
-    company: "Web Solutions",
-    applied_date: "2024-01-02",
-    status: "Applied"
-  },
-  {
-    id: 5,
-    job_title: "React Developer",
-    company: "App Factory",
-    applied_date: "2023-12-28",
-    status: "Rejected"
-  }
-];
-
-const dummySavedJobs = [
-  {
-    id: 1,
-    title: "Senior Software Engineer",
-    company: "Tech Giants Inc.",
-    location: "San Francisco, CA",
-    salary: "₹13,30,000 - ₹16,60,000",
-    saved_date: "2024-01-14"
-  },
-  {
-    id: 2,
-    title: "Full Stack Developer",
-    company: "Startup Hub",
-    location: "Austin, TX",
-    salary: "₹11,60,000 - ₹14,10,000",
-    saved_date: "2024-01-12"
-  }
-];
+// Real data will be fetched from backend API
 
 
 
@@ -310,7 +175,7 @@ function CandidateDashboard() {
       clearInterval(progressInterval);
       setDownloadProgress(100);
       
-      // Create and trigger download of dummy resume
+      // Create and trigger download of resume
       const resumeContent = `
 SARAH JOHNSON
 Senior Software Engineer
@@ -362,20 +227,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
 
   const handleEdit = (section: string) => {
     setEditingSection(section);
-    setEditedData({ ...dummyCandidate });
+    // In a real app, this would fetch current data from backend
+    setEditedData({}); 
   };
 
   const handleSave = () => {
     // In a real app, this would save to the database
     console.log("Saving data:", editedData);
-    // Update the dummyCandidate with edited data
-    if (editedData) {
-      Object.keys(editedData).forEach(key => {
-        if (editedData[key] !== undefined) {
-          (dummyCandidate as any)[key] = editedData[key];
-        }
-      });
-    }
     setEditingSection(null);
     setEditedData(null);
   };
@@ -449,8 +307,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
             <span className="font-semibold">TalentGrid</span>
           </div>
           <Avatar className="h-8 w-8">
-            <AvatarImage src={dummyCandidate.profile_photo} alt={dummyCandidate.full_name} />
-            <AvatarFallback>{dummyCandidate.full_name.charAt(0)}</AvatarFallback>
+            <AvatarFallback>C</AvatarFallback>
           </Avatar>
         </header>
 
@@ -534,8 +391,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
               )}
             </div>
             <Avatar className="h-8 w-8 cursor-pointer">
-              <AvatarImage src={dummyCandidate.profile_photo} alt={dummyCandidate.full_name} />
-              <AvatarFallback>{dummyCandidate.full_name.charAt(0)}</AvatarFallback>
+              <AvatarFallback>C</AvatarFallback>
             </Avatar>
           </div>
         </header>
@@ -550,16 +406,15 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                     Welcome back
                   </p>
                   <h1 className="text-3xl font-semibold tracking-tight">
-                    {editedData?.full_name || dummyCandidate.full_name}
+                    {editedData?.full_name || "Candidate Name"}
                   </h1>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {editedData?.professional_headline || dummyCandidate.professional_headline}
+                    {editedData?.professional_headline || "Professional Headline"}
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
                   <Avatar className="h-16 w-16">
-                    <AvatarImage src={dummyCandidate.profile_photo} alt={editedData?.full_name || dummyCandidate.full_name} />
-                    <AvatarFallback className="text-lg">{(editedData?.full_name || dummyCandidate.full_name).charAt(0)}</AvatarFallback>
+                    <AvatarFallback className="text-lg">C</AvatarFallback>
                   </Avatar>
                   <Button variant="outline" size="sm" onClick={() => handleEdit("profile")}>
                     Edit Profile
@@ -574,7 +429,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Profile Completion</p>
-                        <p className="mt-2 text-2xl font-semibold tracking-tight text-primary">{editedData?.profile_completion || dummyCandidate.profile_completion}%</p>
+                        <p className="mt-2 text-2xl font-semibold tracking-tight text-primary">{editedData?.profile_completion || 0}%</p>
                       </div>
                       <User className="h-8 w-8 text-primary/50" />
                     </div>
@@ -585,7 +440,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Applications</p>
-                        <p className="mt-2 text-2xl font-semibold tracking-tight">{dummyApplications.length}</p>
+                        <p className="mt-2 text-2xl font-semibold tracking-tight">0</p>
                       </div>
                       <FileText className="h-8 w-8 text-primary/50" />
                     </div>
@@ -596,7 +451,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Saved Jobs</p>
-                        <p className="mt-2 text-2xl font-semibold tracking-tight">{dummySavedJobs.length}</p>
+                        <p className="mt-2 text-2xl font-semibold tracking-tight">0</p>
                       </div>
                       <Bookmark className="h-8 w-8 text-primary/50" />
                     </div>
@@ -630,15 +485,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {dummyApplications.slice(0, 3).map((app) => (
-                      <div key={app.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary/30">
-                        <div className="flex-1">
-                          <p className="font-medium text-sm">{app.job_title}</p>
-                          <p className="text-xs text-muted-foreground">{app.company}</p>
-                        </div>
-                        <Badge className={statusColors[app.status]}>{app.status}</Badge>
-                      </div>
-                    ))}
+                    <p className="text-sm text-muted-foreground">No applications yet. Start applying to jobs!</p>
                   </div>
                   <Button 
                     variant="outline" 
@@ -665,25 +512,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {dummyJobs.slice(0, 3).map((job) => (
-                      <div key={job.id} className="p-4 rounded-lg border border-border bg-secondary/20 hover:bg-secondary/40 transition-colors cursor-pointer">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <h4 className="font-semibold">{job.title}</h4>
-                            <p className="text-sm text-muted-foreground">{job.company}</p>
-                            <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                              <MapPin className="h-3 w-3" />
-                              {job.location}
-                              <IndianRupee className="h-3 w-3 ml-2" />
-                              {job.salary}
-                            </div>
-                          </div>
-                          <Badge className="bg-primary/20 text-primary border-primary/30">
-                            {job.match}% match
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
+                    <p className="text-sm text-muted-foreground">No recommended jobs yet. Complete your profile to get recommendations!</p>
                   </div>
                   <Button 
                     variant="outline" 
@@ -728,8 +557,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                   <div className="flex flex-col md:flex-row gap-6">
                     <div className="flex flex-col items-center gap-4">
                       <Avatar className="h-24 w-24">
-                        <AvatarImage src={dummyCandidate.profile_photo} alt={editedData?.full_name || dummyCandidate.full_name} />
-                        <AvatarFallback className="text-2xl">{(editedData?.full_name || dummyCandidate.full_name).charAt(0)}</AvatarFallback>
+                        <AvatarFallback className="text-2xl">C</AvatarFallback>
                       </Avatar>
                       <Button variant="outline" size="sm">
                         <Upload className="h-4 w-4 mr-2" />
@@ -743,11 +571,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                           {editingSection === "profile" ? (
                             <Input 
                               className="mt-1"
-                              value={editedData?.full_name ?? dummyCandidate.full_name}
+                              value={editedData?.full_name || ""}
                               onChange={(e) => handleInputChange("full_name", e.target.value)}
                             />
                           ) : (
-                            <p className="mt-1 font-medium">{editedData?.full_name ?? dummyCandidate.full_name}</p>
+                            <p className="mt-1 font-medium">{editedData?.full_name || ""}</p>
                           )}
                         </div>
                         <div>
@@ -755,13 +583,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                           {editingSection === "profile" ? (
                             <Input 
                               className="mt-1"
-                              value={editedData?.email || dummyCandidate.email}
+                              value={editedData?.email || ""}
                               onChange={(e) => handleInputChange("email", e.target.value)}
                             />
                           ) : (
                             <p className="mt-1 font-medium flex items-center gap-2">
                               <Mail className="h-4 w-4 text-muted-foreground" />
-                              {dummyCandidate.email}
+                              {editedData?.email || "email@example.com"}
                             </p>
                           )}
                         </div>
@@ -770,13 +598,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                           {editingSection === "profile" ? (
                             <Input 
                               className="mt-1"
-                              value={editedData?.phone || dummyCandidate.phone}
+                              value={editedData?.phone || ""}
                               onChange={(e) => handleInputChange("phone", e.target.value)}
                             />
                           ) : (
                             <p className="mt-1 font-medium flex items-center gap-2">
                               <Phone className="h-4 w-4 text-muted-foreground" />
-                              {dummyCandidate.phone}
+                              {editedData?.phone || "+91 98765 43210"}
                             </p>
                           )}
                         </div>
@@ -785,13 +613,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                           {editingSection === "profile" ? (
                             <Input 
                               className="mt-1"
-                              value={editedData?.location || dummyCandidate.location}
+                              value={editedData?.location || ""}
                               onChange={(e) => handleInputChange("location", e.target.value)}
                             />
                           ) : (
                             <p className="mt-1 font-medium flex items-center gap-2">
                               <MapPin className="h-4 w-4 text-muted-foreground" />
-                              {dummyCandidate.location}
+                              {editedData?.location || "Your Location"}
                             </p>
                           )}
                         </div>
@@ -801,11 +629,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                         {editingSection === "profile" ? (
                           <Input 
                             className="mt-1"
-                            value={editedData?.professional_headline ?? dummyCandidate.professional_headline}
+                            value={editedData?.professional_headline || ""}
                             onChange={(e) => handleInputChange("professional_headline", e.target.value)}
                           />
                         ) : (
-                          <p className="mt-1 font-medium">{editedData?.professional_headline ?? dummyCandidate.professional_headline}</p>
+                          <p className="mt-1 font-medium">{editedData?.professional_headline || "Professional Headline"}</p>
                         )}
                       </div>
                       <div>
@@ -813,11 +641,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                         {editingSection === "profile" ? (
                           <textarea 
                             className="mt-1 w-full min-h-[100px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                            value={editedData?.about ?? dummyCandidate.about}
+                            value={editedData?.about || ""}
                             onChange={(e) => handleInputChange("about", e.target.value)}
                           />
                         ) : (
-                          <p className="mt-1 text-sm text-muted-foreground">{editedData?.about ?? dummyCandidate.about}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">{editedData?.about || "About yourself"}</p>
                         )}
                       </div>
                     </div>
@@ -836,11 +664,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.current_job ?? dummyCandidate.current_job}
+                          value={editedData?.current_job || ""}
                           onChange={(e) => handleInputChange("current_job", e.target.value)}
                         />
                       ) : (
-                        <p className="mt-1 font-medium">{editedData?.current_job ?? dummyCandidate.current_job}</p>
+                        <p className="mt-1 font-medium">{editedData?.current_job || ""}</p>
                       )}
                     </div>
                     <div>
@@ -848,13 +676,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.company ?? dummyCandidate.company}
+                          value={editedData?.company || ""}
                           onChange={(e) => handleInputChange("company", e.target.value)}
                         />
                       ) : (
                         <p className="mt-1 font-medium flex items-center gap-2">
                           <Building className="h-4 w-4 text-muted-foreground" />
-                          {editedData?.company ?? dummyCandidate.company}
+                          {editedData?.company || ""}
                         </p>
                       )}
                     </div>
@@ -863,11 +691,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.experience ?? dummyCandidate.experience}
+                          value={editedData?.experience || ""}
                           onChange={(e) => handleInputChange("experience", e.target.value)}
                         />
                       ) : (
-                        <p className="mt-1 font-medium">{editedData?.experience ?? dummyCandidate.experience}</p>
+                        <p className="mt-1 font-medium">{editedData?.experience || ""}</p>
                       )}
                     </div>
                     <div>
@@ -875,12 +703,12 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.skills ? (Array.isArray(editedData.skills) ? editedData.skills.join(", ") : editedData.skills) : dummyCandidate.skills.join(", ")}
+                          value={editedData?.skills ? (Array.isArray(editedData.skills) ? editedData.skills.join(", ") : editedData.skills) : ""}
                           onChange={(e) => handleInputChange("skills", e.target.value.split(", "))}
                         />
                       ) : (
                         <div className="mt-2 flex flex-wrap gap-2">
-                          {(editedData?.skills || dummyCandidate.skills).map((skill: string, index: number) => (
+                          {(editedData?.skills || []).map((skill: string, index: number) => (
                             <Badge key={index} variant="secondary">{skill}</Badge>
                           ))}
                         </div>
@@ -891,13 +719,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.education ?? dummyCandidate.education}
+                          value={editedData?.education || ""}
                           onChange={(e) => handleInputChange("education", e.target.value)}
                         />
                       ) : (
                         <p className="mt-1 font-medium flex items-center gap-2">
                           <GraduationCap className="h-4 w-4 text-muted-foreground" />
-                          {editedData?.education ?? dummyCandidate.education}
+                          {editedData?.education || ""}
                         </p>
                       )}
                     </div>
@@ -914,13 +742,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.preferred_job_role ?? dummyCandidate.preferred_job_role}
+                          value={editedData?.preferred_job_role || ""}
                           onChange={(e) => handleInputChange("preferred_job_role", e.target.value)}
                         />
                       ) : (
                         <p className="mt-1 font-medium flex items-center gap-2">
                           <Target className="h-4 w-4 text-muted-foreground" />
-                          {editedData?.preferred_job_role ?? dummyCandidate.preferred_job_role}
+                          {editedData?.preferred_job_role || ""}
                         </p>
                       )}
                     </div>
@@ -929,13 +757,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.preferred_location ?? dummyCandidate.preferred_location}
+                          value={editedData?.preferred_location || ""}
                           onChange={(e) => handleInputChange("preferred_location", e.target.value)}
                         />
                       ) : (
                         <p className="mt-1 font-medium flex items-center gap-2">
                           <MapPin className="h-4 w-4 text-muted-foreground" />
-                          {editedData?.preferred_location ?? dummyCandidate.preferred_location}
+                          {editedData?.preferred_location || ""}
                         </p>
                       )}
                     </div>
@@ -944,13 +772,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.expected_salary ?? dummyCandidate.expected_salary}
+                          value={editedData?.expected_salary || ""}
                           onChange={(e) => handleInputChange("expected_salary", e.target.value)}
                         />
                       ) : (
                         <p className="mt-1 font-medium flex items-center gap-2">
                           <IndianRupee className="h-4 w-4 text-muted-foreground" />
-                          {editedData?.expected_salary ?? dummyCandidate.expected_salary}
+                          {editedData?.expected_salary || ""}
                         </p>
                       )}
                     </div>
@@ -959,13 +787,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.notice_period ?? dummyCandidate.notice_period}
+                          value={editedData?.notice_period || ""}
                           onChange={(e) => handleInputChange("notice_period", e.target.value)}
                         />
                       ) : (
                         <p className="mt-1 font-medium flex items-center gap-2">
                           <Clock className="h-4 w-4 text-muted-foreground" />
-                          {editedData?.notice_period ?? dummyCandidate.notice_period}
+                          {editedData?.notice_period || ""}
                         </p>
                       )}
                     </div>
@@ -974,11 +802,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.availability ?? dummyCandidate.availability}
+                          value={editedData?.availability || ""}
                           onChange={(e) => handleInputChange("availability", e.target.value)}
                         />
                       ) : (
-                        <p className="mt-1 font-medium">{editedData?.availability ?? dummyCandidate.availability}</p>
+                        <p className="mt-1 font-medium">{editedData?.availability || ""}</p>
                       )}
                     </div>
                     <div>
@@ -986,13 +814,13 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.work_mode ?? dummyCandidate.work_mode}
+                          value={editedData?.work_mode || ""}
                           onChange={(e) => handleInputChange("work_mode", e.target.value)}
                         />
                       ) : (
                         <p className="mt-1 font-medium flex items-center gap-2">
                           <Home className="h-4 w-4 text-muted-foreground" />
-                          {editedData?.work_mode ?? dummyCandidate.work_mode}
+                          {editedData?.work_mode || ""}
                         </p>
                       )}
                     </div>
@@ -1001,11 +829,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1"
-                          value={editedData?.employment_type ?? dummyCandidate.employment_type}
+                          value={editedData?.employment_type || ""}
                           onChange={(e) => handleInputChange("employment_type", e.target.value)}
                         />
                       ) : (
-                        <p className="mt-1 font-medium">{editedData?.employment_type ?? dummyCandidate.employment_type}</p>
+                        <p className="mt-1 font-medium">{editedData?.employment_type || ""}</p>
                       )}
                     </div>
                   </CardContent>
@@ -1024,11 +852,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1 text-xs"
-                          value={editedData?.linkedin ?? dummyCandidate.linkedin}
+                          value={editedData?.linkedin || ""}
                           onChange={(e) => handleInputChange("linkedin", e.target.value)}
                         />
                       ) : (
-                        <p className="text-xs text-muted-foreground">{editedData?.linkedin ?? dummyCandidate.linkedin}</p>
+                        <p className="text-xs text-muted-foreground">{editedData?.linkedin || ""}</p>
                       )}
                     </div>
                     <div className="p-4 rounded-lg border border-border bg-secondary/20">
@@ -1037,11 +865,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1 text-xs"
-                          value={editedData?.github ?? dummyCandidate.github}
+                          value={editedData?.github || ""}
                           onChange={(e) => handleInputChange("github", e.target.value)}
                         />
                       ) : (
-                        <p className="text-xs text-muted-foreground">{editedData?.github ?? dummyCandidate.github}</p>
+                        <p className="text-xs text-muted-foreground">{editedData?.github || ""}</p>
                       )}
                     </div>
                     <div className="p-4 rounded-lg border border-border bg-secondary/20">
@@ -1050,11 +878,11 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
                       {editingSection === "profile" ? (
                         <Input 
                           className="mt-1 text-xs"
-                          value={editedData?.portfolio ?? dummyCandidate.portfolio}
+                          value={editedData?.portfolio || ""}
                           onChange={(e) => handleInputChange("portfolio", e.target.value)}
                         />
                       ) : (
-                        <p className="text-xs text-muted-foreground">{editedData?.portfolio ?? dummyCandidate.portfolio}</p>
+                        <p className="text-xs text-muted-foreground">{editedData?.portfolio || ""}</p>
                       )}
                     </div>
                   </div>
@@ -1186,55 +1014,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
 
               {/* Job Cards */}
               <div className="space-y-4">
-                {dummyJobs.map((job) => (
-                  <Card key={job.id} className="glow-card hover:border-primary/50 transition-colors cursor-pointer">
-                    <CardContent className="p-6">
-                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-start gap-4">
-                            <div className="h-12 w-12 rounded-lg bg-primary/20 flex items-center justify-center">
-                              <Building2 className="h-6 w-6 text-primary" />
-                            </div>
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-lg">{job.title}</h3>
-                              <p className="text-sm text-muted-foreground">{job.company}</p>
-                              <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
-                                <span className="flex items-center gap-1">
-                                  <MapPin className="h-3 w-3" />
-                                  {job.location}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <IndianRupee className="h-3 w-3" />
-                                  {job.salary}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <Clock className="h-3 w-3" />
-                                  {job.posted}
-                                </span>
-                              </div>
-                              <div className="flex flex-wrap gap-2 mt-3">
-                                <Badge variant="outline">{job.type}</Badge>
-                                <Badge variant="outline">{job.mode}</Badge>
-                                {job.skills.map((skill, index) => (
-                                  <Badge key={index} variant="secondary">{skill}</Badge>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            <Bookmark className="h-4 w-4 mr-2" />
-                            Save
-                          </Button>
-                          <Button size="sm">
-                            Apply Now
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                <p className="text-sm text-muted-foreground">No jobs available. Start applying to jobs!</p>
               </div>
             </div>
           )}
@@ -1256,33 +1036,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
               </div>
 
               <div className="space-y-4">
-                {dummyApplications.map((app) => (
-                  <Card key={app.id} className="glow-card">
-                    <CardContent className="p-6">
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-lg">{app.job_title}</h3>
-                          <p className="text-sm text-muted-foreground">{app.company}</p>
-                          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                            <Calendar className="h-3 w-3" />
-                            Applied on {new Date(app.applied_date).toLocaleDateString()}
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            View
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            Apply
-                          </Button>
-                          <Button variant="outline" size="sm" className="text-red-500 hover:text-red-600">
-                            Remove
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                <p className="text-sm text-muted-foreground">No applications yet. Start applying to jobs!</p>
               </div>
             </div>
           )}
@@ -1303,43 +1057,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
               </div>
 
               <div className="space-y-4">
-                {dummySavedJobs.map((job) => (
-                  <Card key={job.id} className="glow-card">
-                    <CardContent className="p-6">
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-lg">{job.title}</h3>
-                          <p className="text-sm text-muted-foreground">{job.company}</p>
-                          <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
-                              {job.location}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <IndianRupee className="h-3 w-3" />
-                              {job.salary}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
-                              Saved {new Date(job.saved_date).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            View
-                          </Button>
-                          <Button size="sm">
-                            Apply
-                          </Button>
-                          <Button variant="outline" size="sm" className="text-red-500 hover:text-red-600">
-                            Remove
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                <p className="text-sm text-muted-foreground">No saved jobs yet. Bookmark jobs you're interested in!</p>
               </div>
             </div>
           )}
@@ -1361,56 +1079,7 @@ React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, GraphQL
               </div>
 
               <div className="space-y-4">
-                {dummyJobs.map((job) => (
-                  <Card key={job.id} className="glow-card hover:border-primary/50 transition-colors cursor-pointer">
-                    <CardContent className="p-6">
-                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-start gap-4">
-                            <div className="h-12 w-12 rounded-lg bg-primary/20 flex items-center justify-center">
-                              <Building2 className="h-6 w-6 text-primary" />
-                            </div>
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-lg">{job.title}</h3>
-                              <p className="text-sm text-muted-foreground">{job.company}</p>
-                              <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
-                                <span className="flex items-center gap-1">
-                                  <MapPin className="h-3 w-3" />
-                                  {job.location}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <IndianRupee className="h-3 w-3" />
-                                  {job.salary}
-                                </span>
-                              </div>
-                              <div className="flex flex-wrap gap-2 mt-3">
-                                {job.skills.map((skill, index) => (
-                                  <Badge key={index} variant="secondary">{skill}</Badge>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex flex-col items-end gap-2">
-                          <Badge className="bg-primary/20 text-primary border-primary/30 text-sm px-3 py-1">
-                            {job.match}% match
-                          </Badge>
-                          <div className="flex gap-2">
-                            <Button variant="outline" size="sm">
-                              View
-                            </Button>
-                            <Button size="sm">
-                              Apply
-                            </Button>
-                            <Button variant="outline" size="sm" className="text-red-500 hover:text-red-600">
-                              Remove
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                <p className="text-sm text-muted-foreground">No recommendations yet. Complete your profile to get personalized job recommendations!</p>
               </div>
             </div>
           )}

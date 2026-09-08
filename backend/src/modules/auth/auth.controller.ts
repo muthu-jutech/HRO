@@ -1,4 +1,5 @@
-import { Controller, Post, Body, Get, UseGuards, Request } from '@nestjs/common';
+import { Controller, Post, Body, Get, UseGuards, Request, UseInterceptors } from '@nestjs/common';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
@@ -19,10 +20,36 @@ export class AuthController {
   }
 
   @Post('register/recruiter')
+  @UseInterceptors(FileFieldsInterceptor([
+    { name: 'gstCertificate', maxCount: 1 },
+    { name: 'panCard', maxCount: 1 },
+    { name: 'addressProof', maxCount: 1 },
+    { name: 'aadhaarCard', maxCount: 1 },
+  ]))
   async registerRecruiter(
-    @Body() body: { email: string; password: string; companyName: string; contactName: string; accountType: string }
+    @Body() body: any,
+    @Request() req
   ) {
-    return this.authService.registerRecruiter(body.email, body.password, body.companyName, body.contactName, body.accountType);
+    const files = req.files as {
+      gstCertificate?: any[];
+      panCard?: any[];
+      addressProof?: any[];
+      aadhaarCard?: any[];
+    };
+
+    return this.authService.registerRecruiter(
+      body.email,
+      body.password,
+      body.companyName,
+      body.contactName,
+      body.accountType,
+      body.mobileNumber,
+      body.location,
+      body.address,
+      body.gstNumber,
+      body.panNumber,
+      files
+    );
   }
 
   @Get('me')

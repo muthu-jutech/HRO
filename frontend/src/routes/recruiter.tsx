@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CreditBalance } from "@/components/ui/credit-balance";
 import { CreditPurchaseDialog } from "@/components/ui/credit-purchase-dialog";
 import { CreditHistory } from "@/components/ui/credit-history";
+import { LocationSelector } from "@/components/ui/location-selector";
 
 // Modal Component
 function Modal({ isOpen, onClose, children, title, onBack }: { isOpen: boolean; onClose: () => void; children: React.ReactNode; title?: string; onBack?: () => void }) {
@@ -98,12 +99,8 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
     }
   };
 
-  const dummyCandidates = [
-    { id: 1, name: "Sarah Johnson", role: "Senior Software Engineer", location: "San Francisco, CA", experience: "8 years", skills: ["React", "Node.js", "TypeScript"], match: 92 },
-    { id: 2, name: "Michael Chen", role: "Full Stack Developer", location: "Austin, TX", experience: "5 years", skills: ["Python", "Django", "React"], match: 88 },
-    { id: 3, name: "Emily Davis", role: "Product Manager", location: "New York, NY", experience: "6 years", skills: ["Agile", "Strategy", "UX"], match: 85 },
-    { id: 4, name: "James Wilson", role: "DevOps Engineer", location: "Seattle, WA", experience: "7 years", skills: ["AWS", "Docker", "Kubernetes"], match: 82 },
-  ];
+  // Real data will be fetched from backend API
+  const candidates: any[] = [];
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Talent Search">
@@ -127,7 +124,7 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
               {/* Selected Skills Tags */}
               {selectedSkills.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {selectedSkills.map((skill) => (
+                  {selectedSkills.map((skill: string) => (
                     <Badge
                       key={skill}
                       variant="secondary"
@@ -148,7 +145,7 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
               
               {/* Default Skills Options */}
               <div className="flex flex-wrap gap-2">
-                {defaultSkills.map((skill) => (
+                {defaultSkills.map((skill: string) => (
                   <Badge
                     key={skill}
                     variant={selectedSkills.includes(skill) ? "default" : "outline"}
@@ -220,52 +217,11 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
             </div>
             <div>
               <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Location</label>
-              <Select value={location} onValueChange={setLocation}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a district" />
-                </SelectTrigger>
-                <SelectContent className="max-h-96">
-                  <SelectItem value="all">All Districts</SelectItem>
-                  <SelectItem value="Ariyalur">Ariyalur</SelectItem>
-                  <SelectItem value="Chengalpattu">Chengalpattu</SelectItem>
-                  <SelectItem value="Chennai">Chennai</SelectItem>
-                  <SelectItem value="Coimbatore">Coimbatore</SelectItem>
-                  <SelectItem value="Cuddalore">Cuddalore</SelectItem>
-                  <SelectItem value="Dharmapuri">Dharmapuri</SelectItem>
-                  <SelectItem value="Dindigul">Dindigul</SelectItem>
-                  <SelectItem value="Erode">Erode</SelectItem>
-                  <SelectItem value="Kallakurichi">Kallakurichi</SelectItem>
-                  <SelectItem value="Kanchipuram">Kanchipuram</SelectItem>
-                  <SelectItem value="Kanniyakumari">Kanniyakumari</SelectItem>
-                  <SelectItem value="Karur">Karur</SelectItem>
-                  <SelectItem value="Krishnagiri">Krishnagiri</SelectItem>
-                  <SelectItem value="Madurai">Madurai</SelectItem>
-                  <SelectItem value="Mayiladuthurai">Mayiladuthurai</SelectItem>
-                  <SelectItem value="Nagapattinam">Nagapattinam</SelectItem>
-                  <SelectItem value="Namakkal">Namakkal</SelectItem>
-                  <SelectItem value="Nilgiris">Nilgiris</SelectItem>
-                  <SelectItem value="Perambalur">Perambalur</SelectItem>
-                  <SelectItem value="Pudukkottai">Pudukkottai</SelectItem>
-                  <SelectItem value="Ramanathapuram">Ramanathapuram</SelectItem>
-                  <SelectItem value="Ranipet">Ranipet</SelectItem>
-                  <SelectItem value="Salem">Salem</SelectItem>
-                  <SelectItem value="Sivaganga">Sivaganga</SelectItem>
-                  <SelectItem value="Tenkasi">Tenkasi</SelectItem>
-                  <SelectItem value="Thanjavur">Thanjavur</SelectItem>
-                  <SelectItem value="Theni">Theni</SelectItem>
-                  <SelectItem value="Thoothukudi">Thoothukudi</SelectItem>
-                  <SelectItem value="Tiruchirappalli">Tiruchirappalli</SelectItem>
-                  <SelectItem value="Tirunelveli">Tirunelveli</SelectItem>
-                  <SelectItem value="Tirupathur">Tirupathur</SelectItem>
-                  <SelectItem value="Tiruppur">Tiruppur</SelectItem>
-                  <SelectItem value="Tiruvallur">Tiruvallur</SelectItem>
-                  <SelectItem value="Tiruvannamalai">Tiruvannamalai</SelectItem>
-                  <SelectItem value="Tiruvarur">Tiruvarur</SelectItem>
-                  <SelectItem value="Vellore">Vellore</SelectItem>
-                  <SelectItem value="Viluppuram">Viluppuram</SelectItem>
-                  <SelectItem value="Virudhunagar">Virudhunagar</SelectItem>
-                </SelectContent>
-              </Select>
+              <LocationSelector 
+                value={location} 
+                onChange={setLocation}
+                placeholder="Select State"
+              />
             </div>
           </div>
           <Button className="w-full">
@@ -275,9 +231,9 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
         </div>
 
         <div className="border-t border-border pt-6">
-          <h3 className="text-sm font-semibold mb-4">Results ({dummyCandidates.length})</h3>
+          <h3 className="text-sm font-semibold mb-4">Results ({candidates.length})</h3>
           <div className="space-y-3">
-            {dummyCandidates.map((candidate) => (
+            {candidates.length > 0 ? candidates.map((candidate: any) => (
               <Card key={candidate.id} className="p-4 hover:border-primary/50 transition-colors">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
@@ -297,7 +253,7 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-1 mt-2">
-                      {candidate.skills.map((skill, idx) => (
+                      {candidate.skills.map((skill: string, idx: number) => (
                         <Badge key={idx} variant="secondary" className="text-xs">{skill}</Badge>
                       ))}
                     </div>
@@ -315,7 +271,9 @@ function TalentSearchPopup({ isOpen, onClose, onViewCandidate }: { isOpen: boole
                   </div>
                 </div>
               </Card>
-            ))}
+            )) : (
+              <p className="text-sm text-muted-foreground">No candidates found. Try adjusting your search criteria.</p>
+            )}
           </div>
         </div>
       </div>
@@ -494,51 +452,11 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
           </div>
           <div>
             <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Location (City)</label>
-            <Select value={jobData.location} onValueChange={(value) => setJobData({ ...jobData, location: value })}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a district" />
-              </SelectTrigger>
-              <SelectContent className="max-h-96">
-                <SelectItem value="Ariyalur">Ariyalur</SelectItem>
-                <SelectItem value="Chengalpattu">Chengalpattu</SelectItem>
-                <SelectItem value="Chennai">Chennai</SelectItem>
-                <SelectItem value="Coimbatore">Coimbatore</SelectItem>
-                <SelectItem value="Cuddalore">Cuddalore</SelectItem>
-                <SelectItem value="Dharmapuri">Dharmapuri</SelectItem>
-                <SelectItem value="Dindigul">Dindigul</SelectItem>
-                <SelectItem value="Erode">Erode</SelectItem>
-                <SelectItem value="Kallakurichi">Kallakurichi</SelectItem>
-                <SelectItem value="Kanchipuram">Kanchipuram</SelectItem>
-                <SelectItem value="Kanniyakumari">Kanniyakumari</SelectItem>
-                <SelectItem value="Karur">Karur</SelectItem>
-                <SelectItem value="Krishnagiri">Krishnagiri</SelectItem>
-                <SelectItem value="Madurai">Madurai</SelectItem>
-                <SelectItem value="Mayiladuthurai">Mayiladuthurai</SelectItem>
-                <SelectItem value="Nagapattinam">Nagapattinam</SelectItem>
-                <SelectItem value="Namakkal">Namakkal</SelectItem>
-                <SelectItem value="Nilgiris">Nilgiris</SelectItem>
-                <SelectItem value="Perambalur">Perambalur</SelectItem>
-                <SelectItem value="Pudukkottai">Pudukkottai</SelectItem>
-                <SelectItem value="Ramanathapuram">Ramanathapuram</SelectItem>
-                <SelectItem value="Ranipet">Ranipet</SelectItem>
-                <SelectItem value="Salem">Salem</SelectItem>
-                <SelectItem value="Sivaganga">Sivaganga</SelectItem>
-                <SelectItem value="Tenkasi">Tenkasi</SelectItem>
-                <SelectItem value="Thanjavur">Thanjavur</SelectItem>
-                <SelectItem value="Theni">Theni</SelectItem>
-                <SelectItem value="Thoothukudi">Thoothukudi</SelectItem>
-                <SelectItem value="Tiruchirappalli">Tiruchirappalli</SelectItem>
-                <SelectItem value="Tirunelveli">Tirunelveli</SelectItem>
-                <SelectItem value="Tirupathur">Tirupathur</SelectItem>
-                <SelectItem value="Tiruppur">Tiruppur</SelectItem>
-                <SelectItem value="Tiruvallur">Tiruvallur</SelectItem>
-                <SelectItem value="Tiruvannamalai">Tiruvannamalai</SelectItem>
-                <SelectItem value="Tiruvarur">Tiruvarur</SelectItem>
-                <SelectItem value="Vellore">Vellore</SelectItem>
-                <SelectItem value="Viluppuram">Viluppuram</SelectItem>
-                <SelectItem value="Virudhunagar">Virudhunagar</SelectItem>
-              </SelectContent>
-            </Select>
+            <LocationSelector 
+              value={jobData.location} 
+              onChange={(value) => setJobData({ ...jobData, location: value })}
+              placeholder="Select State"
+            />
           </div>
           <div>
             <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Experience</label>
@@ -585,7 +503,7 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
               {/* Selected Skills Tags */}
               {selectedSkills.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {selectedSkills.map((skill) => (
+                  {selectedSkills.map((skill: string) => (
                     <Badge
                       key={skill}
                       variant="secondary"
@@ -606,7 +524,7 @@ function PostJobPopup({ isOpen, onClose, editingJob, onBack }: { isOpen: boolean
               
               {/* Default Skills Options */}
               <div className="flex flex-wrap gap-2">
-                {defaultSkills.map((skill) => (
+                {defaultSkills.map((skill: string) => (
                   <Badge
                     key={skill}
                     variant={selectedSkills.includes(skill) ? "default" : "outline"}
@@ -718,7 +636,7 @@ function ApplicantProfilePopup({ isOpen, onClose, applicant, onBack }: { isOpen:
         <div className="flex items-start gap-4">
           <Avatar className="h-20 w-20">
             <AvatarFallback className="text-2xl bg-primary text-primary-foreground">
-              {applicant.name.split(' ').map(n => n[0]).join('')}
+              {applicant.name.split(' ').map((n: string) => n[0]).join('')}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1">
@@ -845,14 +763,8 @@ function ApplicantProfilePopup({ isOpen, onClose, applicant, onBack }: { isOpen:
 
 // Applicant Report Popup
 function ApplicantReportPopup({ isOpen, onClose, job, onViewCandidateProfile, onBack }: { isOpen: boolean; onClose: () => void; job: any; onViewCandidateProfile: (applicant: any) => void; onBack?: () => void }) {
-  // Generate dummy applicants based on the job
-  const dummyApplicants = [
-    { id: 1, name: "Sarah Johnson", email: "sarah.j@email.com", phone: "+1 (555) 123-4567", experience: "8 years", skills: ["React", "Node.js", "TypeScript"], status: "Screening", appliedDate: "2024-08-15", match: 92 },
-    { id: 2, name: "Michael Chen", email: "m.chen@email.com", phone: "+1 (555) 234-5678", experience: "5 years", skills: ["Python", "Django", "React"], status: "Shortlisted", appliedDate: "2024-08-14", match: 88 },
-    { id: 3, name: "Emily Davis", email: "emily.d@email.com", phone: "+1 (555) 345-6789", experience: "6 years", skills: ["Agile", "Strategy", "UX"], status: "Interview", appliedDate: "2024-08-13", match: 85 },
-    { id: 4, name: "James Wilson", email: "j.wilson@email.com", phone: "+1 (555) 456-7890", experience: "7 years", skills: ["AWS", "Docker", "Kubernetes"], status: "Screening", appliedDate: "2024-08-12", match: 82 },
-    { id: 5, name: "Lisa Anderson", email: "l.anderson@email.com", phone: "+1 (555) 567-8901", experience: "4 years", skills: ["Java", "Spring", "MySQL"], status: "Applied", appliedDate: "2024-08-11", match: 78 },
-  ];
+  // Real data will be fetched from backend API
+  const applicants: any[] = [];
 
   const statusColors: Record<string, string> = {
     "Applied": "bg-blue-500/20 text-blue-300 border-blue-500/30",
@@ -872,13 +784,13 @@ function ApplicantReportPopup({ isOpen, onClose, job, onViewCandidateProfile, on
             <p className="text-xs text-muted-foreground">{job?.location}</p>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-bold text-primary">{dummyApplicants.length}</p>
+            <p className="text-2xl font-bold text-primary">{applicants.length}</p>
             <p className="text-xs text-muted-foreground">Total Applicants</p>
           </div>
         </div>
 
         <div className="space-y-3">
-          {dummyApplicants.map((applicant) => (
+          {applicants.length > 0 ? applicants.map((applicant: any) => (
             <Card key={applicant.id} className="p-4 hover:border-primary/50 transition-colors">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
@@ -908,7 +820,7 @@ function ApplicantReportPopup({ isOpen, onClose, job, onViewCandidateProfile, on
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1">
-                    {applicant.skills.map((skill, idx) => (
+                    {applicant.skills.map((skill: string, idx: number) => (
                       <Badge key={idx} variant="secondary" className="text-xs">{skill}</Badge>
                     ))}
                   </div>
@@ -926,26 +838,28 @@ function ApplicantReportPopup({ isOpen, onClose, job, onViewCandidateProfile, on
                 </div>
               </div>
             </Card>
-          ))}
+          )) : (
+            <p className="text-sm text-muted-foreground">No applicants yet for this job.</p>
+          )}
         </div>
 
         <div className="border-t border-border pt-4">
           <h4 className="text-sm font-semibold mb-3">Application Summary</h4>
           <div className="grid grid-cols-3 gap-3">
             <Card className="p-3 text-center bg-blue-500/10 border-blue-500/20">
-              <div className="text-xl font-bold text-blue-400">1</div>
+              <div className="text-xl font-bold text-blue-400">0</div>
               <div className="text-xs text-muted-foreground">Applied</div>
             </Card>
             <Card className="p-3 text-center bg-yellow-500/10 border-yellow-500/20">
-              <div className="text-xl font-bold text-yellow-400">2</div>
+              <div className="text-xl font-bold text-yellow-400">0</div>
               <div className="text-xs text-muted-foreground">Screening</div>
             </Card>
             <Card className="p-3 text-center bg-purple-500/10 border-purple-500/20">
-              <div className="text-xl font-bold text-purple-400">1</div>
+              <div className="text-xl font-bold text-purple-400">0</div>
               <div className="text-xs text-muted-foreground">Shortlisted</div>
             </Card>
             <Card className="p-3 text-center bg-orange-500/10 border-orange-500/20">
-              <div className="text-xl font-bold text-orange-400">1</div>
+              <div className="text-xl font-bold text-orange-400">0</div>
               <div className="text-xs text-muted-foreground">Interview</div>
             </Card>
             <Card className="p-3 text-center bg-green-500/10 border-green-500/20">
@@ -1031,7 +945,7 @@ function MyJobsPopup({ isOpen, onClose, onViewApplications, onEditJob, onBack }:
         ) : jobs.length === 0 ? (
           <p className="text-center text-sm text-muted-foreground">No jobs found. Create your first job!</p>
         ) : (
-          jobs.map((job) => (
+          jobs.map((job: any) => (
             <Card key={job.id} className="p-4 hover:border-primary/50 transition-colors">
               <div className="flex items-center justify-between">
                 <div className="flex-1">
@@ -1077,18 +991,18 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const [currentView, setCurrentView] = useState<"menu" | "profile" | "company">("menu");
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState({
-    fullName: "Alex Chen",
-    jobTitle: "Senior Technical Recruiter",
-    companyName: "TechCorp Inc.",
-    email: "alex.chen@techcorp.com",
-    phone: "+1 (555) 123-4567",
-    location: "San Francisco, CA",
-    linkedin: "linkedin.com/in/alexchen",
-    yearsExperience: "8 years",
+    fullName: "",
+    jobTitle: "",
+    companyName: "",
+    email: "",
+    phone: "",
+    location: "",
+    linkedin: "",
+    yearsExperience: "",
     recruiterType: "In-house",
-    industries: "Technology, Software, FinTech",
-    specializations: "Engineering, Product, Design",
-    employmentTypes: "Full-time, Contract"
+    industries: "",
+    specializations: "",
+    employmentTypes: ""
   });
 
   const recruiterData = {
@@ -1105,34 +1019,34 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
     industries: editData.industries.split(", ").filter(i => i.trim()),
     specializations: editData.specializations.split(", ").filter(s => s.trim()),
     employmentTypes: editData.employmentTypes.split(", ").filter(e => e.trim()),
-    verificationStatus: "verified",
+    verificationStatus: "pending",
     stats: {
-      activeJobs: 12,
-      totalApplications: 348,
-      shortlisted: 45,
-      hired: 23
+      activeJobs: 0,
+      totalApplications: 0,
+      shortlisted: 0,
+      hired: 0
     }
   };
 
   const [isEditingCompany, setIsEditingCompany] = useState(false);
   const [editCompanyData, setEditCompanyData] = useState({
-    logo: "TC",
-    name: "TechCorp Inc.",
-    industry: "Technology",
-    companyType: "Public Company",
-    size: "500-1000 employees",
-    foundedYear: "2010",
-    website: "www.techcorp.com",
-    email: "careers@techcorp.com",
-    phone: "+1 (555) 987-6543",
-    address: "123 Innovation Drive, San Francisco, CA 94105",
-    description: "TechCorp is a leading technology company specializing in innovative software solutions for enterprises. We are committed to building cutting-edge products that transform how businesses operate in the digital age.",
-    hiringStatus: "Actively Hiring",
-    departments: "Engineering, Product, Design, Marketing, Sales",
-    workMode: "Remote, Hybrid, On-site",
-    hiringLocations: "San Francisco, CA, New York, NY, Austin, TX, Remote",
-    experienceRange: "2-10 years",
-    employmentTypes: "Full-time, Contract, Internship"
+    logo: "",
+    name: "",
+    industry: "",
+    companyType: "",
+    size: "",
+    foundedYear: "",
+    website: "",
+    email: "",
+    phone: "",
+    address: "",
+    description: "",
+    hiringStatus: "Not Hiring",
+    departments: "",
+    workMode: "",
+    hiringLocations: "",
+    experienceRange: "",
+    employmentTypes: ""
   });
 
   const companyData = {
@@ -1368,7 +1282,7 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 />
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {recruiterData.industries.map((industry, idx) => (
+                  {recruiterData.industries.map((industry: string, idx: number) => (
                     <Badge key={idx} variant="secondary">{industry}</Badge>
                   ))}
                 </div>
@@ -1386,7 +1300,7 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 />
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {recruiterData.specializations.map((spec, idx) => (
+                  {recruiterData.specializations.map((spec: string, idx: number) => (
                     <Badge key={idx} variant="secondary">{spec}</Badge>
                   ))}
                 </div>
@@ -1404,7 +1318,7 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 />
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {recruiterData.employmentTypes.map((type, idx) => (
+                  {recruiterData.employmentTypes.map((type: string, idx: number) => (
                     <Badge key={idx} variant="secondary">{type}</Badge>
                   ))}
                 </div>
@@ -1669,7 +1583,7 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 />
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {companyData.departments.map((dept, idx) => (
+                  {companyData.departments.map((dept: string, idx: number) => (
                     <Badge key={idx} variant="secondary">{dept}</Badge>
                   ))}
                 </div>
@@ -1687,7 +1601,7 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 />
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {companyData.workMode.map((mode, idx) => (
+                  {companyData.workMode.map((mode: string, idx: number) => (
                     <Badge key={idx} variant="secondary">{mode}</Badge>
                   ))}
                 </div>
@@ -1705,7 +1619,7 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 />
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {companyData.hiringLocations.map((location, idx) => (
+                  {companyData.hiringLocations.map((location: string, idx: number) => (
                     <Badge key={idx} variant="secondary">{location}</Badge>
                   ))}
                 </div>
@@ -1739,7 +1653,7 @@ function RecruiterProfilePopup({ isOpen, onClose }: { isOpen: boolean; onClose: 
                   />
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    {companyData.employmentTypes.map((type, idx) => (
+                    {companyData.employmentTypes.map((type: string, idx: number) => (
                       <Badge key={idx} variant="secondary" className="text-xs">{type}</Badge>
                     ))}
                   </div>
@@ -1776,7 +1690,7 @@ function CandidateDetailPopup({ isOpen, onClose, candidate }: { isOpen: boolean;
         <div className="flex items-start gap-4">
           <Avatar className="h-16 w-16">
             <AvatarFallback className="text-xl bg-primary text-primary-foreground">
-              {candidate.name.split(' ').map(n => n[0]).join('')}
+              {candidate.name.split(' ').map((n: string) => n[0]).join('')}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1">
@@ -1931,18 +1845,6 @@ function RecruiterShell() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-6 text-sm">
             <button
-              onClick={handleTalentSearchClick}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Talent Search
-            </button>
-            <button
-              onClick={handlePostJobClick}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Create a Job
-            </button>
-            <button
               onClick={handleMyJobsClick}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
@@ -1978,18 +1880,6 @@ function RecruiterShell() {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-card p-4 space-y-2">
-            <button
-              onClick={handleTalentSearchClick}
-              className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
-            >
-              Talent Search
-            </button>
-            <button
-              onClick={handlePostJobClick}
-              className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
-            >
-              Create a Job
-            </button>
             <button
               onClick={handleMyJobsClick}
               className="w-full text-left px-4 py-3 rounded-md hover:bg-secondary transition-colors text-sm"
@@ -2060,12 +1950,13 @@ function TalentSearch() {
   const [creditBalance, setCreditBalance] = useState(30);
   const [showCreditHistory, setShowCreditHistory] = useState(false);
   const [showCreditPurchase, setShowCreditPurchase] = useState(false);
+  const [location, setLocation] = useState("");
 
   useEffect(() => {
     const loadCandidates = async () => {
       setLoading(true);
       try {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem('auth_token');
         const response = await fetch('http://localhost:3000/candidates', {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
@@ -2108,7 +1999,7 @@ function TalentSearch() {
 
       <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <ActionCard title="Post New Mandate" description="Create a new job listing for your next role." action="Create a Job" href="/recruiter/post-job" />
-        <ActionCard title="Search Talent" description="Filter verified candidates by skills, city, and experience." action="Search now" href="/recruiter" />
+        <ActionCard title="Search Talent" description="Filter verified candidates by skills, city, and experience." action="Search now" href="/recruiter/search" />
         <CreditBalance 
           balance={creditBalance}
           onPurchaseCredits={() => setShowCreditPurchase(true)}
@@ -2121,47 +2012,12 @@ function TalentSearch() {
         <select className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm text-muted-foreground">
           <option>Any Experience</option><option>1 year</option><option>2 years</option><option>3 years</option><option>4 years</option><option>5 years</option>
         </select>
-        <select className="px-4 py-2.5 bg-background rounded-md ring-1 ring-border text-sm outline-none">
-          <option>Target District</option>
-          <option>Ariyalur</option>
-          <option>Chengalpattu</option>
-          <option>Chennai</option>
-          <option>Coimbatore</option>
-          <option>Cuddalore</option>
-          <option>Dharmapuri</option>
-          <option>Dindigul</option>
-          <option>Erode</option>
-          <option>Kallakurichi</option>
-          <option>Kanchipuram</option>
-          <option>Kanniyakumari</option>
-          <option>Karur</option>
-          <option>Krishnagiri</option>
-          <option>Madurai</option>
-          <option>Mayiladuthurai</option>
-          <option>Nagapattinam</option>
-          <option>Namakkal</option>
-          <option>Nilgiris</option>
-          <option>Perambalur</option>
-          <option>Pudukkottai</option>
-          <option>Ramanathapuram</option>
-          <option>Ranipet</option>
-          <option>Salem</option>
-          <option>Sivaganga</option>
-          <option>Tenkasi</option>
-          <option>Thanjavur</option>
-          <option>Theni</option>
-          <option>Thoothukudi</option>
-          <option>Tiruchirappalli</option>
-          <option>Tirunelveli</option>
-          <option>Tirupathur</option>
-          <option>Tiruppur</option>
-          <option>Tiruvallur</option>
-          <option>Tiruvannamalai</option>
-          <option>Tiruvarur</option>
-          <option>Vellore</option>
-          <option>Viluppuram</option>
-          <option>Virudhunagar</option>
-        </select>
+        <LocationSelector 
+          value={location}
+          onChange={setLocation}
+          placeholder="Target State"
+          className="w-full"
+        />
         <button className="md:col-span-4 px-6 py-2.5 bg-primary text-primary-foreground rounded-md text-sm font-semibold">Apply Filters</button>
       </div>
 
@@ -2183,7 +2039,7 @@ function TalentSearch() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {candidates.map((c, idx) => (
+              {candidates.map((c: any, idx: number) => (
                 <tr key={c.id || idx} className="hover:bg-secondary/30">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">

@@ -22,9 +22,9 @@ class ApiClient {
 
   private async request(endpoint: string, options: RequestInit = {}) {
     const url = `${this.baseUrl}${endpoint}`;
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...(options.headers as Record<string, string>),
     };
 
     if (this.token) {
@@ -122,17 +122,55 @@ export async function registerCandidate(email: string, pass: string, fullName: s
 }
 
 // Employer/Recruiter Register
-export async function registerEmployer(email: string, pass: string, companyName: string, contactName: string, accountType: string) {
+export async function registerEmployer(
+  email: string, 
+  pass: string, 
+  companyName: string, 
+  contactName: string, 
+  accountType: string,
+  mobileNumber?: string,
+  location?: string,
+  address?: string,
+  gstNumber?: string,
+  panNumber?: string,
+  gstCertificate?: File,
+  panCard?: File,
+  addressProof?: File,
+  aadhaarCard?: File
+) {
   try {
-    const res = await apiClient.post('/auth/register/recruiter', {
-      email,
-      password: pass,
-      companyName,
-      contactName,
-      accountType,
+    const formData = new FormData();
+    formData.append('email', email);
+    formData.append('password', pass);
+    formData.append('companyName', companyName);
+    formData.append('contactName', contactName);
+    formData.append('accountType', accountType);
+    
+    if (mobileNumber) formData.append('mobileNumber', mobileNumber);
+    if (location) formData.append('location', location);
+    if (address) formData.append('address', address);
+    if (gstNumber) formData.append('gstNumber', gstNumber);
+    if (panNumber) formData.append('panNumber', panNumber);
+    if (gstCertificate) formData.append('gstCertificate', gstCertificate);
+    if (panCard) formData.append('panCard', panCard);
+    if (addressProof) formData.append('addressProof', addressProof);
+    if (aadhaarCard) formData.append('aadhaarCard', aadhaarCard);
+
+    const res = await fetch(`${API_BASE_URL}/auth/register/recruiter`, {
+      method: 'POST',
+      headers: {
+        // Don't set Content-Type when sending FormData - browser will set it with boundary
+      },
+      body: formData,
     });
 
-    return { data: res, error: null };
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Registration failed');
+    }
+
+    return { data, error: null };
   } catch (error) {
     console.error('Employer registration error:', error);
     return { data: null, error: error instanceof Error ? error : new Error('Registration failed') };

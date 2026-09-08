@@ -56,10 +56,8 @@ function CandidateRegister() {
       return result;
     } catch (error) {
       console.error('Failed to send verification email:', error);
-      // Fallback to mock in case of error
-      const code = Math.floor(100000 + Math.random() * 900000).toString();
-      alert(`DEV MODE: Your verification code is ${code}`);
-      return { success: true, code };
+      alert("Failed to send verification email. Please try again.");
+      return { success: false };
     }
   };
 

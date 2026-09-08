@@ -20,48 +20,8 @@ interface CreditTransaction {
   balance: number;
 }
 
-const mockTransactions: CreditTransaction[] = [
-  {
-    id: '1',
-    type: 'purchase',
-    amount: 25,
-    description: 'Purchased 25 credits package',
-    date: '2026-09-01T10:30:00Z',
-    balance: 25
-  },
-  {
-    id: '2',
-    type: 'resume_view',
-    amount: -1,
-    description: 'Viewed resume - John Developer',
-    date: '2026-09-01T11:15:00Z',
-    balance: 24
-  },
-  {
-    id: '3',
-    type: 'skill_search',
-    amount: -2,
-    description: 'Searched candidates by React skills',
-    date: '2026-09-01T14:20:00Z',
-    balance: 22
-  },
-  {
-    id: '4',
-    type: 'allocation',
-    amount: 10,
-    description: 'Credits allocated by Super Admin',
-    date: '2026-09-02T09:00:00Z',
-    balance: 32
-  },
-  {
-    id: '5',
-    type: 'experience_search',
-    amount: -2,
-    description: 'Searched senior level candidates',
-    date: '2026-09-02T16:45:00Z',
-    balance: 30
-  }
-];
+// Real data will be fetched from backend API
+const transactions: CreditTransaction[] = [];
 
 interface CreditHistoryProps {
   trigger?: React.ReactNode;
@@ -117,7 +77,7 @@ export function CreditHistory({ trigger }: CreditHistoryProps) {
         </DialogHeader>
         <ScrollArea className="h-[500px] pr-4">
           <div className="space-y-3">
-            {mockTransactions.map((transaction) => (
+            {transactions.length > 0 ? transactions.map((transaction) => (
               <div
                 key={transaction.id}
                 className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
@@ -148,7 +108,9 @@ export function CreditHistory({ trigger }: CreditHistoryProps) {
                   <p className="text-xs text-gray-500">Balance: {transaction.balance}</p>
                 </div>
               </div>
-            ))}
+            )) : (
+              <p className="text-sm text-muted-foreground text-center py-8">No transaction history available.</p>
+            )}
           </div>
         </ScrollArea>
       </DialogContent>

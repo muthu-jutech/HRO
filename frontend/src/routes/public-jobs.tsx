@@ -15,71 +15,11 @@ export const Route = createFileRoute("/public-jobs")({
   component: PublicJobsPage,
 });
 
-const mockJobs = [
-  {
-    id: 1,
-    title: "Senior Software Engineer",
-    company: "Tech Innovations Inc.",
-    location: "Chennai",
-    type: "Full-time",
-    experience: "5 years",
-    salary: "₹12,00,000 - ₹18,00,000",
-    skills: ["React", "Node.js", "TypeScript", "PostgreSQL"],
-    posted: "2 days ago",
-    description: "We are looking for a Senior Software Engineer to join our growing team..."
-  },
-  {
-    id: 2,
-    title: "Full Stack Developer",
-    company: "Digital Solutions Corp",
-    location: "Coimbatore",
-    type: "Full-time",
-    experience: "3 years",
-    salary: "₹8,00,000 - ₹12,00,000",
-    skills: ["Python", "Django", "React", "AWS"],
-    posted: "3 days ago",
-    description: "Join our dynamic team to build innovative web applications..."
-  },
-  {
-    id: 3,
-    title: "Product Manager",
-    company: "Global Ventures Ltd",
-    location: "Madurai",
-    type: "Full-time",
-    experience: "4 years",
-    salary: "₹10,00,000 - ₹15,00,000",
-    skills: ["Agile", "Strategy", "UX Design", "Business Analysis"],
-    posted: "1 week ago",
-    description: "Lead product development initiatives and work closely with cross-functional teams..."
-  },
-  {
-    id: 4,
-    title: "DevOps Engineer",
-    company: "Cloud Systems LLC",
-    location: "Salem",
-    type: "Full-time",
-    experience: "6 years",
-    salary: "₹15,00,000 - ₹22,00,000",
-    skills: ["AWS", "Docker", "Kubernetes", "CI/CD", "Terraform"],
-    posted: "5 days ago",
-    description: "Design and implement cloud infrastructure solutions for enterprise clients..."
-  },
-  {
-    id: 5,
-    title: "Junior Developer",
-    company: "Startup Hub Ventures",
-    location: "Chennai",
-    type: "Full-time",
-    experience: "1 year",
-    salary: "₹4,00,000 - ₹6,00,000",
-    skills: ["JavaScript", "HTML", "CSS", "React"],
-    posted: "1 day ago",
-    description: "Great opportunity for fresh graduates to kickstart their career in tech..."
-  },
-];
+// Real data will be fetched from backend API
+const initialJobs: any[] = [];
 
 function PublicJobsPage() {
-  const [jobs, setJobs] = useState(mockJobs);
+  const [jobs, setJobs] = useState(initialJobs);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [jobType, setJobType] = useState("All Types");
@@ -111,7 +51,8 @@ function PublicJobsPage() {
         }
       } catch (error) {
         console.error('Failed to fetch jobs:', error);
-        // Keep using mock data on error
+        // Set empty array on error
+        setJobs([]);
       } finally {
         setLoading(false);
       }
@@ -124,7 +65,7 @@ function PublicJobsPage() {
       searchQuery === "" ||
       job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.skills.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()));
+      job.skills.some((skill: string) => skill.toLowerCase().includes(searchQuery.toLowerCase()));
 
     const matchesType =
       jobType === "All Types" || job.type === jobType;
@@ -274,7 +215,7 @@ function PublicJobsPage() {
                       <p className="text-sm text-muted-foreground mb-3">{job.company}</p>
                       
                       <div className="flex flex-wrap gap-2 mb-3">
-                        {job.skills.map((skill, idx) => (
+                        {job.skills.map((skill: string, idx: number) => (
                           <Badge
                             key={`${skill}-${idx}`}
                             variant="secondary"

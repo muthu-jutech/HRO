@@ -23,6 +23,7 @@ import { Route as AdminMailerRouteImport } from './routes/admin.mailer'
 import { Route as CandidateProfileRouteImport } from './routes/candidate.profile'
 import { Route as RecruiterPostJobRouteImport } from './routes/recruiter.post-job'
 import { Route as RecruiterProfileRouteImport } from './routes/recruiter.profile'
+import { Route as RecruiterSearchRouteImport } from './routes/recruiter.search'
 import { Route as RegisterCandidateRouteImport } from './routes/register.candidate'
 import { Route as RegisterEmployerRouteImport } from './routes/register.employer'
 
@@ -96,6 +97,11 @@ const RecruiterProfileRoute = RecruiterProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => RecruiterRoute,
 } as any)
+const RecruiterSearchRoute = RecruiterSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => RecruiterRoute,
+} as any)
 const RegisterCandidateRoute = RegisterCandidateRouteImport.update({
   id: '/register/candidate',
   path: '/register/candidate',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/candidate/profile': typeof CandidateProfileRoute
   '/recruiter/post-job': typeof RecruiterPostJobRoute
   '/recruiter/profile': typeof RecruiterProfileRoute
+  '/recruiter/search': typeof RecruiterSearchRoute
   '/register/candidate': typeof RegisterCandidateRoute
   '/register/employer': typeof RegisterEmployerRoute
 }
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/candidate/profile': typeof CandidateProfileRoute
   '/recruiter/post-job': typeof RecruiterPostJobRoute
   '/recruiter/profile': typeof RecruiterProfileRoute
+  '/recruiter/search': typeof RecruiterSearchRoute
   '/register/candidate': typeof RegisterCandidateRoute
   '/register/employer': typeof RegisterEmployerRoute
 }
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/candidate/profile': typeof CandidateProfileRoute
   '/recruiter/post-job': typeof RecruiterPostJobRoute
   '/recruiter/profile': typeof RecruiterProfileRoute
+  '/recruiter/search': typeof RecruiterSearchRoute
   '/register/candidate': typeof RegisterCandidateRoute
   '/register/employer': typeof RegisterEmployerRoute
 }
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/candidate/profile'
     | '/recruiter/post-job'
     | '/recruiter/profile'
+    | '/recruiter/search'
     | '/register/candidate'
     | '/register/employer'
   fileRoutesByTo: FileRoutesByTo
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/candidate/profile'
     | '/recruiter/post-job'
     | '/recruiter/profile'
+    | '/recruiter/search'
     | '/register/candidate'
     | '/register/employer'
   id:
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/candidate/profile'
     | '/recruiter/post-job'
     | '/recruiter/profile'
+    | '/recruiter/search'
     | '/register/candidate'
     | '/register/employer'
   fileRoutesById: FileRoutesById
@@ -332,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecruiterProfileRouteImport
       parentRoute: typeof RecruiterRoute
     }
+    '/recruiter/search': {
+      id: '/recruiter/search'
+      path: '/search'
+      fullPath: '/recruiter/search'
+      preLoaderRoute: typeof RecruiterSearchRouteImport
+      parentRoute: typeof RecruiterRoute
+    }
     '/register/candidate': {
       id: '/register/candidate'
       path: '/register/candidate'
@@ -378,11 +397,13 @@ const CandidateRouteWithChildren = CandidateRoute._addFileChildren(
 interface RecruiterRouteChildren {
   RecruiterPostJobRoute: typeof RecruiterPostJobRoute
   RecruiterProfileRoute: typeof RecruiterProfileRoute
+  RecruiterSearchRoute: typeof RecruiterSearchRoute
 }
 
 const RecruiterRouteChildren: RecruiterRouteChildren = {
   RecruiterPostJobRoute: RecruiterPostJobRoute,
   RecruiterProfileRoute: RecruiterProfileRoute,
+  RecruiterSearchRoute: RecruiterSearchRoute,
 }
 
 const RecruiterRouteWithChildren = RecruiterRoute._addFileChildren(

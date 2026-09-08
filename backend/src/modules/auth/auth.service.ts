@@ -110,7 +110,24 @@ export class AuthService {
     }
   }
 
-  async registerRecruiter(email: string, password: string, companyName: string, contactName: string, accountType: string) {
+  async registerRecruiter(
+    email: string,
+    password: string,
+    companyName: string,
+    contactName: string,
+    accountType: string,
+    mobileNumber?: string,
+    location?: string,
+    address?: string,
+    gstNumber?: string,
+    panNumber?: string,
+    files?: {
+      gstCertificate?: any[];
+      panCard?: any[];
+      addressProof?: any[];
+      aadhaarCard?: any[];
+    }
+  ) {
     try {
       const hashedPassword = await bcrypt.hash(password, 10);
       const user = await this.usersService.create({
@@ -119,15 +136,48 @@ export class AuthService {
         role: UserRole.RECRUITER,
       });
 
-      // Create recruiter profile
-      await this.recruitersService.create({
+      // Create recruiter profile with all details
+      const recruiterData: any = {
         userId: user.id,
         companyName,
         contactName,
         accountType,
         status: 'pending',
-        credits: 0,
-      });
+        creditBalance: 0,
+      };
+
+      // Add optional fields if provided
+      if (mobileNumber) recruiterData.phone = mobileNumber;
+      if (location) recruiterData.location = location;
+      if (address) recruiterData.address = address;
+      if (gstNumber) recruiterData.gstNumber = gstNumber;
+      if (panNumber) recruiterData.panNumber = panNumber;
+
+      // Process uploaded files
+      if (files) {
+        if (files.gstCertificate && files.gstCertificate.length > 0) {
+          const gstFile = files.gstCertificate[0];
+          recruiterData.gstCertificateUrl = gstFile.path || gstFile.filename || gstFile.originalname;
+          console.log('GST Certificate uploaded:', gstFile.originalname);
+        }
+        if (files.panCard && files.panCard.length > 0) {
+          const panFile = files.panCard[0];
+          recruiterData.panCardUrl = panFile.path || panFile.filename || panFile.originalname;
+          console.log('PAN Card uploaded:', panFile.originalname);
+        }
+        if (files.addressProof && files.addressProof.length > 0) {
+          const addressFile = files.addressProof[0];
+          recruiterData.addressProofUrl = addressFile.path || addressFile.filename || addressFile.originalname;
+          console.log('Address Proof uploaded:', addressFile.originalname);
+        }
+        if (files.aadhaarCard && files.aadhaarCard.length > 0) {
+          const aadhaarFile = files.aadhaarCard[0];
+          recruiterData.aadhaarCardUrl = aadhaarFile.path || aadhaarFile.filename || aadhaarFile.originalname;
+          console.log('Aadhaar Card uploaded:', aadhaarFile.originalname);
+        }
+      }
+
+      await this.recruitersService.create(recruiterData);
 
       const payload = { email: user.email, sub: user.id, role: user.role };
       return {

@@ -25,7 +25,7 @@ function JobsPage() {
   useEffect(() => {
     async function fetchJobs() {
       try {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem('auth_token');
         const response = await fetch('http://localhost:3000/jobs', {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });

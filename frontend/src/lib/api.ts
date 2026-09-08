@@ -54,7 +54,7 @@ export async function apiCall<T>(
 ): Promise<T> {
   const url = `${API_CONFIG.baseURL}${endpoint}`;
 
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem('auth_token');
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...options.headers,

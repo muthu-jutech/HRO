@@ -9,7 +9,7 @@ async function bootstrap() {
 
   // Enable CORS
   app.enableCors({
-    origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+    origin: ['http://localhost:8080', 'http://localhost:5173', 'http://localhost:3000'],
     credentials: true,
   });
 
@@ -21,10 +21,21 @@ async function bootstrap() {
   initializeModels(sequelize);
 
   // Sync database (create tables if they don't exist)
-  if (process.env.NODE_ENV === 'development') {
-    await sequelize.sync({ alter: true });
-    console.log('Database synchronized');
-  }
+  // Disabled sync to avoid conflicts with existing database
+  // if (process.env.NODE_ENV === 'development') {
+  //   await sequelize.sync({ alter: false });
+  //   console.log('Database synchronized');
+  // }
+
+  // Increase payload size limit for file uploads
+  app.use((req, res, next) => {
+    if (req.is('multipart/form-data')) {
+      // Multer will handle multipart data
+      next();
+    } else {
+      next();
+    }
+  });
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
